@@ -10,9 +10,10 @@ A Python-based stock analysis tool for A-share market investing. Two main compon
 
 ## Current State & Docs (2026-11)
 
-- Stock pool: **1052** — union of every historical list file in `config.EXISTING_STOCK_POOL_FILES`
-  (currently 14 files across 7 pools; `689009` excluded). The union grows after each April list
-  update; `--pool legacy` (932) is a fixed old-pool comparison.
+- Stock pool: current union is **1071** after the new GX100 list (`gx100_list_20261130.csv`).
+  Historical reports use 1052; `--pool legacy` (932) is fixed. `--pool union` now means 1071.
+- 1071 quick 2x3 (2026-12, after tax): nodiv 11.26%, div ROE65 15.26% (ROE55 boundary 16.28%);
+  based on a 10-spec mini-grid, not the full 225-spec grid.
 - Backtest data: prices/financials through **2026-11-06** in `data/input/backtesting/`.
 - Last annual rebalance: 2026-04-30 cutoff → 2026-05-06.
 - **Next annual rebalance: 2027-04-30 cutoff → first trading day of May 2027.**
@@ -46,6 +47,8 @@ A Python-based stock analysis tool for A-share market investing. Two main compon
   lower bound, not the true proposal strategy. Paid after tax: 1052 div M3b 12.12%, 2020+ 13.73%;
   932 div M3b 9.34%, 2020+ 12.27%. True value is likely between paid and declared; need initial
   proposal amounts to settle.
+- 1071 quick (2026-12): nodiv PB15/ROE70 11.26%; div ROE65 15.26%, ROE55 boundary 16.28%;
+  mini-grid only; full 1071 225-spec grid pending.
 - 932 (grid_v1): full-period max PB15/ROE65 + N6, after-tax M3b 15.01%, MDD -34.2%;
   robustness-first PB10/ROE60/N5, after-tax 14.76% (pre-tax 14.79%); ex-2021 15.34% and
   drop-own-best 15.03% are pre-tax grid metrics.
