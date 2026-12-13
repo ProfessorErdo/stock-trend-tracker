@@ -144,6 +144,7 @@ STOCK_POOLS = [
     "hongli",      # 红利
     "honglidibo",  # 红利低波
     "gz100",       # 国证价值100（980081，历史命名保留）
+    "gx100",       # 国信价值100（931052）
     "gzfc",        # 国证自由现金流
     "zzfc",        # 中证自由现金流
 ]
@@ -171,6 +172,9 @@ EXISTING_STOCK_POOL_FILES = {
     "gz100": [
         os.path.join(BASE_DIR, "data", "input", "gz100_list_20260227.csv"),
         os.path.join(BASE_DIR, "data", "input", "gz100_list_20261030.csv"),
+    ],
+    "gx100": [
+        os.path.join(BASE_DIR, "data", "input", "gx100_list_20261130.csv"),
     ],
     "gzfc": [
         os.path.join(BASE_DIR, "data", "input", "gzfc_list_20260227.csv"),

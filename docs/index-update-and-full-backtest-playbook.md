@@ -68,7 +68,7 @@ README / playbook（入口）
 - 想看“妖股/峰值业绩过滤”：earnings-outlier-filter（结论：默认不启用）。
 - 要重跑 2027：本 playbook 第 8/8b/9 步。
 
-**当前状态（2026-11-07）**：股票池 1052 只，数据截至 2026-11-06，下一次年度截面 2027-04-30。
+**当前状态（2026-12-13）**：股票池 1071 只（8 个指数池、15 份清单），数据截至 2026-12-11，下一次年度截面 2027-04-30。
 
 ---
 
@@ -93,7 +93,7 @@ README / playbook（入口）
 | 池 | 命令 | 是否随 4 月更新变化 |
 |---|---|---|
 | 932 旧池 | `--pool legacy` | **不变**，固定旧的一期清单，作为历史对照 |
-| 当前并集 | `--pool union` | **会变**，每年并集可能增加（1052 → 未来可能 11xx） |
+| 当前并集 | `--pool union` | **会变**，每年并集可能增加（当前 1071，未来可能继续增加） |
 | 未来新池 | `--pool union` | 会变；结果目录要带年份，不能和旧 union 混在一起 |
 
 所以每年 4 月要**先决定这次跑多大范围**，再开始跑：
@@ -234,7 +234,7 @@ git status --short
 
 检查输出：
 
-- 7 个池子的行数是否大致正常（HS300 300、ZZ500 500、红利 100、红利低波 50、国证价值 100、国证自由现金流 100、中证自由现金流 100）。
+- 8 个池子的行数是否大致正常（HS300 300、ZZ500 500、红利 100、红利低波 50、国证价值 100、国信价值 100、国证自由现金流 100、中证自由现金流 100）。
 - 每个池子的“数据日期”是否是最近一期。
 - 最后的“去重合计”和“扣除 SKIP_STOCKS 后”的数量是否合理。
 
@@ -246,7 +246,7 @@ git status --short
 
 它会：
 
-1. 从官方数据源下载 7 个指数的最新成分股。
+1. 从官方数据源下载 8 个指数的最新成分股。
 2. 在 `data/input/` 写入 `{pool}_list_{YYYYMMDD}.csv`，列格式与旧文件一致。
 3. 自动把新文件追加到 `backtesting/config.py` 的 `EXISTING_STOCK_POOL_FILES`，**保留历史各期**（回测取并集）。
 
@@ -351,7 +351,7 @@ OUT932_15=../data/processed/backtesting/universe_compare_legacy932_2015start_202
   --output-root "$OUT932_STD"
 ```
 
-- `--pool union`：7 个池全部历史清单的并集（当前 1052 只）。
+- `--pool union`：8 个池全部历史清单的并集（当前 1071 只）。
 - `--pool legacy`：旧的一期清单（932 只），用于和旧记录对比。
 - 默认跑完整矩阵：核心网格（7 过滤 × 5 排名）、股票池对比、裁尾、持仓数、阈值、细化、频率、止损，约 130 组。
 - 每个池约 20-25 分钟，其中 weekly 那一组最慢（约 4-5 分钟）。
@@ -517,7 +517,7 @@ OUT=$(ls -dt ../data/processed/backtesting/universe_compare_2* | head -1)
 
 | 脚本 | 作用 | 常用参数 |
 |---|---|---|
-| `scripts/update_stock_lists.py` | 下载 7 个指数最新成分股，写 `data/input/*.csv`，自动更新 `backtesting/config.py` | `--dry-run` 预览；`--no-config-update` 不自动改配置 |
+| `scripts/update_stock_lists.py` | 下载 8 个指数最新成分股，写 `data/input/*.csv`，自动更新 `backtesting/config.py` | `--dry-run` 预览；`--no-config-update` 不自动改配置 |
 | `scripts/fill_missing_pool_data.py` | 补齐新进池股票的价格/财务 | `--dry-run` 只检查；`--codes` 只补指定股票 |
 | `backtesting/run_backtest.py` | 官方单策略回测/数据更新入口 | `--update_all --update_only` 只更新；`--end_date` 截止日；`--frequency annual` |
 

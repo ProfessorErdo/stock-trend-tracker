@@ -21,6 +21,8 @@
 - hongli / honglidibo: date,index_code,code,name,weight
 - zzfc: date,index_code,index_name,index_name_en,code,name,code_name,exchange,
   exchange_en,weight
+- gx100: date,index_code,index_name,index_name_en,code,name,code_name,exchange,
+  exchange_en,weight
 - gz100 / gzfc: date,code,name,domain,market_cap,weight
 
 文件名中的日期取该文件内部 ``date`` 字段的数据日期（中证/国证的最新成分日期），
@@ -56,17 +58,18 @@ CSI_POOLS = {
     "zz500": "000905",
     "hongli": "000922",
     "honglidibo": "H30269",
+    "gx100": "931052",
     "zzfc": "932365",
 }
 # 带权重的池子（使用 weight 接口）
-CSI_WEIGHT_POOLS = {"hongli", "honglidibo", "zzfc"}
+CSI_WEIGHT_POOLS = {"hongli", "honglidibo", "gx100", "zzfc"}
 
 CNI_POOLS = {
     "gz100": "980081",   # 国证价值100
     "gzfc": "980092",    # 国证自由现金流
 }
 
-POOL_ORDER = ["hs300", "zz500", "hongli", "honglidibo", "gz100", "gzfc", "zzfc"]
+POOL_ORDER = ["hs300", "zz500", "hongli", "honglidibo", "gz100", "gx100", "gzfc", "zzfc"]
 
 # 与 backtesting/data_loader.py 中的 SKIP_STOCKS 保持一致（仅用于统计提示）
 SKIP_STOCKS = {"689009"}
@@ -313,7 +316,7 @@ def build_hs300_like(
 
 
 def build_weighted(pool: str, raw: pd.DataFrame) -> pd.DataFrame:
-    if pool == "zzfc":
+    if pool in {"gx100", "zzfc"}:
         cols = ["date", "index_code", "index_name", "index_name_en", "code",
                 "name", "code_name", "exchange", "exchange_en", "weight"]
         out = raw[cols].copy()
@@ -338,8 +341,8 @@ def build_cni(raw: pd.DataFrame) -> pd.DataFrame:
 # --------------------------------------------------------------------------
 def write_csv(df: pd.DataFrame, pool: str, data_date: str, out_dir: str) -> str:
     sep = "\t" if pool == "zz500" else ","
-    # 旧文件：gz100/gzfc/zzfc 带 UTF-8 BOM，其余不带
-    encoding = "utf-8-sig" if pool in {"gz100", "gzfc", "zzfc"} else "utf-8"
+    # 旧文件：gz100/gx100/gzfc/zzfc 带 UTF-8 BOM，其余不带
+    encoding = "utf-8-sig" if pool in {"gz100", "gx100", "gzfc", "zzfc"} else "utf-8"
     path = os.path.join(out_dir, f"{pool}_list_{data_date}.csv")
     df.to_csv(path, sep=sep, index=False, encoding=encoding)
     return path
@@ -411,7 +414,7 @@ def main() -> int:
             build_hs300_like(pool, csi_cons[pool], fundamentals, quotes),
             csi_cons[pool]["date"].astype(str).str.replace("-", "", regex=False).max(),
         )
-    for pool in ("hongli", "honglidibo", "zzfc"):
+    for pool in ("hongli", "honglidibo", "gx100", "zzfc"):
         raw = csi_weight[pool]
         built[pool] = (
             build_weighted(pool, raw),

@@ -96,6 +96,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--dry-run", action="store_true", help="只检查缺失情况，不下载")
     ap.add_argument("--codes", default="", help="只处理指定代码，逗号分隔")
+    ap.add_argument("--end-date", default=None,
+                    help="价格数据截止日 YYYYMMDD（默认今天；建议与现有缓存最后一天对齐）")
     args = ap.parse_args()
 
     codes = [c.strip().zfill(6) for c in args.codes.split(",") if c.strip()] or pool_codes()
@@ -105,9 +107,9 @@ def main() -> int:
 
     if price_missing:
         print(f"\n→ 下载后复权价格 {len(price_missing)} 只 ...")
-        data_loader.query_price_data(price_missing)
+        data_loader.query_price_data(price_missing, end_date=args.end_date)
         print(f"\n→ 下载不复权价格 {len(price_missing)} 只 ...")
-        data_loader.query_price_data_no_adjust(price_missing)
+        data_loader.query_price_data_no_adjust(price_missing, end_date=args.end_date)
         print("\n→ 合并复权/不复权文件 ...")
         data_loader.merge_price_files(price_missing)
 

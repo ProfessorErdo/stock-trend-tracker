@@ -989,7 +989,7 @@ a {
   <script>
 window.__DASHBOARD_DATA__ = {
   "schema_version": 1,
-  "generated_at": "2026-12-12T18:09:53+08:00",
+  "generated_at": "2026-12-13T19:52:24+08:00",
   "data_as_of": "2026-12-11",
   "data_quality": {
     "latest_price_date": "2026-12-11",
@@ -1001,14 +1001,15 @@ window.__DASHBOARD_DATA__ = {
   "holding_until": "2027-05",
   "summary": {
     "portfolio_return_pct": 11.32,
-    "benchmark_return_pct": -3.44,
-    "excess_return_pp": 14.76,
-    "qualifying_count": 1,
+    "benchmark_return_pct": -3.34,
+    "excess_return_pp": 14.66,
+    "qualifying_count": 0,
     "holding_count": 5,
-    "new_candidate_count": 3,
-    "dropped_count": 4,
+    "new_candidate_count": 4,
+    "dropped_count": 5,
     "new_candidates": [
       "渤海租赁",
+      "九安医疗",
       "中孚实业",
       "招商证券"
     ],
@@ -1016,7 +1017,8 @@ window.__DASHBOARD_DATA__ = {
       "杭州银行",
       "东航物流",
       "中国人保",
-      "中国太保"
+      "中国太保",
+      "成都银行"
     ]
   },
   "history": [
@@ -1163,7 +1165,7 @@ window.__DASHBOARD_DATA__ = {
     {
       "date": "2026-12-11",
       "portfolio": 111.32,
-      "benchmark": 96.56
+      "benchmark": 96.66
     }
   ],
   "holdings": [
@@ -1384,8 +1386,10 @@ window.__DASHBOARD_DATA__ = {
       "return_pct": 18.34,
       "day_change_pct": -0.62,
       "latest_price": 32.19,
-      "qualifies": true,
-      "failed_metrics": [],
+      "qualifies": false,
+      "failed_metrics": [
+        "ROE"
+      ],
       "metrics": {
         "pe": 6.75,
         "pb": 0.97,
@@ -1436,14 +1440,14 @@ window.__DASHBOARD_DATA__ = {
     "fully_qualifying_count": 0,
     "total_return_pct": 10.57,
     "algorithm_return_pct": 11.32,
-    "benchmark_return_pct": -3.44,
+    "benchmark_return_pct": -3.34,
     "vs_algorithm_pp": -0.75,
-    "vs_benchmark_pp": 14.01,
+    "vs_benchmark_pp": 13.91,
     "thresholds": {
-      "pe": 13.19,
-      "pb": 1.11,
-      "pr": 1.03,
-      "roe": 14.4
+      "pe": 13.16,
+      "pb": 1.12,
+      "pr": 1.0,
+      "roe": 14.55
     },
     "history": [
       {
@@ -1755,13 +1759,14 @@ window.__DASHBOARD_DATA__ = {
         "conditions": {
           "pe": true,
           "pb": true,
-          "pr": true,
+          "pr": false,
           "roe": false
         },
         "failed_metrics": [
+          "PR",
           "ROE"
         ],
-        "passing_count": 3,
+        "passing_count": 2,
         "qualifies": false,
         "weight_pct": 17.49,
         "return_pct": -2.5,
@@ -1924,15 +1929,15 @@ window.__DASHBOARD_DATA__ = {
   },
   "screen": {
     "as_of": "2026-12-11",
-    "universe_size": 1052,
-    "valid_samples": 939,
+    "universe_size": 1071,
+    "valid_samples": 958,
     "passed_count": 4,
     "target_count": 4,
     "thresholds": {
-      "pe": 13.19,
-      "pb": 1.11,
-      "pr": 1.03,
-      "roe": 14.4
+      "pe": 13.16,
+      "pb": 1.12,
+      "pr": 1.0,
+      "roe": 14.55
     },
     "candidates": [
       {
@@ -1950,9 +1955,23 @@ window.__DASHBOARD_DATA__ = {
         }
       },
       {
+        "code": "002432",
+        "name": "九安医疗",
+        "rank": 2,
+        "target": true,
+        "in_portfolio": false,
+        "new_to_portfolio": true,
+        "metrics": {
+          "pe": 3.94,
+          "pb": 1.11,
+          "pr": 0.16,
+          "roe": 25.31
+        }
+      },
+      {
         "code": "600595",
         "name": "中孚实业",
-        "rank": 2,
+        "rank": 3,
         "target": true,
         "in_portfolio": false,
         "new_to_portfolio": true,
@@ -1966,7 +1985,7 @@ window.__DASHBOARD_DATA__ = {
       {
         "code": "600999",
         "name": "招商证券",
-        "rank": 3,
+        "rank": 4,
         "target": true,
         "in_portfolio": false,
         "new_to_portfolio": true,
@@ -1975,20 +1994,6 @@ window.__DASHBOARD_DATA__ = {
           "pb": 1.06,
           "pr": 0.42,
           "roe": 15.95
-        }
-      },
-      {
-        "code": "601838",
-        "name": "成都银行",
-        "rank": 4,
-        "target": true,
-        "in_portfolio": true,
-        "new_to_portfolio": false,
-        "metrics": {
-          "pe": 6.75,
-          "pb": 0.97,
-          "pr": 0.47,
-          "roe": 14.47
         }
       }
     ]
@@ -2003,7 +2008,7 @@ window.__DASHBOARD_DATA__ = {
       "pr": 1.1875,
       "roe": 14.105
     },
-    "screen_universe_size": 1052,
+    "screen_universe_size": 1071,
     "screen_universe_snapshot": "当前动态股票池",
     "valuation_quantile": 25,
     "roe_quantile": 75,

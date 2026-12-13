@@ -58,7 +58,7 @@ Start here if you are new to this repository, or if you are starting a new agent
 | [backtesting/README.md](backtesting/README.md) | 回测引擎结构、CLI、输出说明 |
 | [AGENTS.md](AGENTS.md) | Agent 工作约定、目录结构、策略逻辑 |
 
-**Current state (2026-11-07):** stock pool = **1052** (union of 14 index-list files, `689009` excluded); backtest data through **2026-11-06**; last annual rebalance = 2026-04-30 cutoff → 2026-05-06; **next annual rebalance = 2027-04-30 cutoff → first trading day of May 2027**.
+**Current state (2026-12-13):** stock pool = **1071** (union of 15 index-list files across 8 pools, `689009` excluded); backtest data through **2026-12-11**; last annual rebalance = 2026-04-30 cutoff → 2026-05-06; **next annual rebalance = 2027-04-30 cutoff → first trading day of May 2027**.
 
 ## Project Structure
 
