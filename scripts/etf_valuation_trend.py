@@ -24,6 +24,7 @@
 - premay ：5 月前成分权重，固定不变（更接近 5 月真实持仓）。
 - spliced：5 月前权重 -> --splice 日（默认 2026-06-15，6 月指数调仓）
             -> 最新权重（时点拼接，最接近真实历史，但含调仓跳变）。
+国信价值只有 2026-11-30 一份清单，没有 premay/spliced，只算 current。
 
 用法：
     .venv/bin/python scripts/etf_valuation_trend.py
@@ -62,11 +63,12 @@ OUT_ROOT = ROOT / "data" / "output" / "etf"
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 logger = logging.getLogger("etf_valuation_trend")
 
-# 三只 ETF 与对应指数/权重文件前缀。
+# 三只 ETF + 国信价值100 与对应指数/权重文件前缀。
 # 代码与指数映射已核对：
 #   159232 南方中证全指自由现金流ETF -> 中证全指自由现金流（932365，简称中证现金流）
 #   159201 华夏国证自由现金流ETF     -> 国证自由现金流（980092）
 #   159263 易方达国证价值100ETF      -> 国证价值100（980081）
+#   931052 中证国信价值（等权指数）  -> gx100_list_20261130.csv（只有一份清单）
 ETFS = [
     {
         "key": "south",
@@ -97,6 +99,16 @@ ETFS = [
         "index_code": "980081",
         "index_name": "国证价值100",
         "color": "#2ca02c",
+    },
+    {
+        "key": "gx100",
+        "name": "国信价值100",
+        "full_name": "中证国信价值指数（等权）",
+        "fund_code": "931052",
+        "pool": "gx100",
+        "index_code": "931052",
+        "index_name": "中证国信价值",
+        "color": "#9467bd",
     },
 ]
 
@@ -474,16 +486,26 @@ def _setup_matplotlib() -> None:
     plt.rcParams["axes.unicode_minus"] = False
 
 
-def _plot_metric(ax, series_by_etf: dict[str, pd.Series], metric: str, title: str) -> None:
-    for etf in ETFS:
+def _plot_metric(
+    ax,
+    series_by_etf: dict[str, pd.Series],
+    metric: str,
+    title: str,
+    etfs: list[dict] | None = None,
+    annotate: bool = True,
+) -> None:
+    etfs = ETFS if etfs is None else etfs
+    for etf in etfs:
         s = series_by_etf[etf["key"]]
         ax.plot(s.index, s.values, label=etf["name"], color=etf["color"], lw=1.8)
-        if len(s.dropna()):
+        if annotate and len(s.dropna()):
             last = s.dropna()
+            # 国信价值与南方在 PE 末端很接近，错开一点，避免标签重叠。
+            dy = 6 if etf["key"] == "gx100" else (-6 if etf["key"] == "south" else 0)
             ax.annotate(
                 f"{last.iloc[-1]:.2f}",
                 xy=(last.index[-1], last.iloc[-1]),
-                xytext=(4, 0),
+                xytext=(5, dy),
                 textcoords="offset points",
                 color=etf["color"],
                 fontsize=9,
@@ -494,6 +516,7 @@ def _plot_metric(ax, series_by_etf: dict[str, pd.Series], metric: str, title: st
     ax.grid(alpha=0.3)
     ax.xaxis.set_major_locator(mdates.MonthLocator())
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%m/%d"))
+    ax.margins(x=0.06)
     ax.legend(loc="best", fontsize=8, frameon=False)
 
 
@@ -507,12 +530,16 @@ def make_trend_figure(
 ) -> None:
     _setup_matplotlib()
     fig, axes = plt.subplots(2, 2, figsize=(14, 9), sharex=True)
+    # 时点拼接需要 5 月前清单；国信价值只有 2026-11-30 一份清单，不参与。
+    plot_etfs = [e for e in ETFS if e.get("premay_available", True) and e["key"] in current]
 
     for col, (mode_name, data) in enumerate([("最新持仓回溯", current), ("时点拼接（含 6 月调仓）", spliced)]):
         for row, metric in enumerate(["pe", "pb"]):
             ax = axes[row, col]
             series = {k: v[metric] for k, v in data.items()}
-            _plot_metric(ax, series, metric, f"{mode_name} · {'PE' if metric == 'pe' else 'PB'}")
+            _plot_metric(
+                ax, series, metric, f"{mode_name} · {'PE' if metric == 'pe' else 'PB'}", etfs=plot_etfs
+            )
             if mode_name.startswith("时点"):
                 ax.axvline(splice, color="0.45", ls="--", lw=1)
                 ax.text(
@@ -549,9 +576,10 @@ def make_sensitivity_figure(
 ) -> None:
     _setup_matplotlib()
     fig, axes = plt.subplots(1, 2, figsize=(14, 5.2), sharex=True)
+    plot_etfs = [e for e in ETFS if e.get("premay_available", True) and e["key"] in current]
     for col, metric in enumerate(["pe", "pb"]):
         ax = axes[col]
-        for etf in ETFS:
+        for etf in plot_etfs:
             key = etf["key"]
             ax.plot(
                 current[key].index,
@@ -578,6 +606,42 @@ def make_sensitivity_figure(
 
     fig.suptitle(f"口径敏感性：最新持仓（实线） vs 5月前持仓（虚线），{start:%Y-%m-%d} 至 {end:%Y-%m-%d}", fontsize=13)
     fig.tight_layout(rect=[0, 0, 1, 0.94])
+    fig.savefig(outpath, dpi=160, bbox_inches="tight")
+    plt.close(fig)
+    logger.info("已保存 %s", outpath)
+
+
+def make_current_comparison_figure(
+    current: dict[str, pd.DataFrame],
+    start: pd.Timestamp,
+    end: pd.Timestamp,
+    outpath: Path,
+) -> None:
+    """四只标的的当前持仓回溯对比（国信价值无 5 月前清单，只能做这一种）。"""
+    _setup_matplotlib()
+    fig, axes = plt.subplots(1, 2, figsize=(14, 5.6), sharex=True)
+    for col, metric in enumerate(["pe", "pb"]):
+        ax = axes[col]
+        series = {k: v[metric] for k, v in current.items()}
+        _plot_metric(
+            ax,
+            series,
+            metric,
+            f"当前持仓回溯 · {'PE' if metric == 'pe' else 'PB'}",
+            etfs=ETFS,
+            annotate=False,
+        )
+    fig.suptitle(f"当前持仓回溯：三只 ETF + 国信价值100（{start:%Y-%m-%d} 至 {end:%Y-%m-%d}）", fontsize=13)
+    fig.text(
+        0.5,
+        0.005,
+        "注：国信价值100为等权指数；其 PB 为等权平均，\n与公开指数页的市值加权口径不同。",
+        ha="center",
+        fontsize=8.5,
+        color="0.35",
+        linespacing=1.3,
+    )
+    fig.tight_layout(rect=[0, 0.07, 1, 0.94])
     fig.savefig(outpath, dpi=160, bbox_inches="tight")
     plt.close(fig)
     logger.info("已保存 %s", outpath)
@@ -617,13 +681,22 @@ def main() -> int:
 
     for etf in ETFS:
         logger.info("[%s] %s（%s）", etf["name"], etf["full_name"], etf["fund_code"])
-        latest_path = find_list_file(etf["pool"], before=end + timedelta(days=1))
-        premay_path = find_list_file(etf["pool"], before=start)
+        # 允许清单日期略晚于价格截止日（例如 gx100 清单 11/30、价格截至 11/27），最多 7 天。
+        latest_path = find_list_file(etf["pool"], before=end + timedelta(days=7))
+        try:
+            premay_path = find_list_file(etf["pool"], before=start)
+            premay_available = True
+        except FileNotFoundError:
+            premay_path = latest_path
+            premay_available = False
+            logger.warning("  %s 没有5月前清单，只算 current（最新持仓回溯）", etf["name"])
+        etf["premay_available"] = premay_available
         logger.info("  最新清单: %s", latest_path.name)
-        logger.info("  5月前清单: %s", premay_path.name)
+        if premay_available:
+            logger.info("  5月前清单: %s", premay_path.name)
 
         latest_w = load_constituents(latest_path)
-        premay_w = load_constituents(premay_path)
+        premay_w = load_constituents(premay_path) if premay_available else latest_w
 
         all_codes = sorted(set(latest_w["code"]) | set(premay_w["code"]))
         prices, price_codes, price_missing = load_price_panel(all_codes, dates, suffix="na")
@@ -638,18 +711,23 @@ def main() -> int:
             return 2
 
         latest_weights = latest_w.set_index("code")["weight"]
-        premay_weights = premay_w.set_index("code")["weight"]
 
         current = aggregate(latest_weights, prices, eps, bps, prices_tr)
-        premay = aggregate(premay_weights, prices, eps, bps, prices_tr)
-        spliced = link_spliced(premay, current, dates, splice)
-
         current_all[etf["key"]] = current
-        premay_all[etf["key"]] = premay
-        spliced_all[etf["key"]] = spliced
 
-        for mode_name, frame in [("current", current), ("premay", premay), ("spliced", spliced)]:
-            summary_rows.append(summarize(frame, etf, mode_name))
+        modes = [("current", current)]
+        if premay_available:
+            premay_weights = premay_w.set_index("code")["weight"]
+            premay = aggregate(premay_weights, prices, eps, bps, prices_tr)
+            spliced = link_spliced(premay, current, dates, splice)
+            premay_all[etf["key"]] = premay
+            spliced_all[etf["key"]] = spliced
+            modes += [("premay", premay), ("spliced", spliced)]
+
+        for mode_name, frame in modes:
+            row = summarize(frame, etf, mode_name)
+            row["premay_available"] = premay_available
+            summary_rows.append(row)
 
         holdings_rows.append(
             top_holdings_table(etf, latest_w, prices, eps, bps, dates[-1], n=args.topn)
@@ -657,22 +735,25 @@ def main() -> int:
 
         # 打印关键数字，便于命令行快速核对。
         s_cur = summarize(current, etf, "current")
-        s_spl = summarize(spliced, etf, "spliced")
         logger.info(
             "  当前持仓：PE %.2f -> %.2f (%.1f%%)，PB %.2f -> %.2f (%.1f%%)",
             s_cur["pe_start"], s_cur["pe_end"], s_cur["pe_change_pct"],
             s_cur["pb_start"], s_cur["pb_end"], s_cur["pb_change_pct"],
         )
-        logger.info(
-            "  时点拼接：PE %.2f -> %.2f (%.1f%%)，PB %.2f -> %.2f (%.1f%%)",
-            s_spl["pe_start"], s_spl["pe_end"], s_spl["pe_change_pct"],
-            s_spl["pb_start"], s_spl["pb_end"], s_spl["pb_change_pct"],
-        )
+        if premay_available:
+            s_spl = summarize(spliced, etf, "spliced")
+            logger.info(
+                "  时点拼接：PE %.2f -> %.2f (%.1f%%)，PB %.2f -> %.2f (%.1f%%)",
+                s_spl["pe_start"], s_spl["pe_end"], s_spl["pe_change_pct"],
+                s_spl["pb_start"], s_spl["pb_end"], s_spl["pb_change_pct"],
+            )
 
     # 长表：date, etf, mode, ...
     long_frames = []
     for etf in ETFS:
         for mode_name, data in [("current", current_all), ("premay", premay_all), ("spliced", spliced_all)]:
+            if etf["key"] not in data:
+                continue
             d = data[etf["key"]].copy()
             d.insert(0, "etf", etf["name"])
             d.insert(1, "fund_code", etf["fund_code"])
@@ -701,6 +782,7 @@ def main() -> int:
     holdings_df.to_csv(outdir / "etf_top_holdings.csv", index=False, encoding="utf-8-sig", float_format="%.4f")
     logger.info("已保存 %s", outdir / "etf_top_holdings.csv")
 
+    make_current_comparison_figure(current_all, dates[0], dates[-1], outdir / "etf_pe_pb_current_4.png")
     make_trend_figure(current_all, spliced_all, dates[0], dates[-1], splice, outdir / "etf_pe_pb_trend.png")
     make_sensitivity_figure(current_all, premay_all, dates[0], dates[-1], outdir / "etf_pe_pb_sensitivity.png")
 

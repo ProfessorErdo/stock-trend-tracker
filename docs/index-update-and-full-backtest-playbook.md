@@ -39,7 +39,7 @@
 | 8 | [`within-basket-rebalance-2026-11.md`](within-basket-rebalance-2026-11.md) | 调仓频率实验 | 独立问题，不参与主排名 |
 | 9 | [`earnings-outlier-filter-2026-11.md`](earnings-outlier-filter-2026-11.md) | 妖股/峰值业绩过滤实验 | 独立风险实验，默认不启用 |
 | 10 | [`backtesting-operations-qa.md`](backtesting-operations-qa.md) | 数据维护排错 | 运维 |
-| 11 | [`etf-valuation-trend-2026-11.md`](etf-valuation-trend-2026-11.md) | 三只 ETF 的 PE/PB 趋势 | 独立分析，不参与回测排名 |
+| 11 | [`etf-valuation-trend-2026-11.md`](etf-valuation-trend-2026-11.md) | 三只 ETF + 国信价值100 的 PE/PB 趋势 | 独立分析，不参与回测排名 |
 
 关系图：
 
@@ -58,7 +58,7 @@ README / playbook（入口）
 阅读建议：
 
 - 只想知道“现在用什么参数”：README → M3b 主报告第 0/2/9 节。
-- 要看三只 ETF（南方/华夏自由现金流、易方达价值100）的 PE/PB：`etf-valuation-trend-2026-11.md`。
+- 要看三只 ETF + 国信价值100（南方/华夏自由现金流、易方达价值100、国信价值100）的 PE/PB：`etf-valuation-trend-2026-11.md`。
 - 要复核 1052 的 M1/M2：M3b 主报告 → 1052 报告。
 - 要比较 932：M3b 主报告 → 932 报告 → 合并对比。
 - 要理解 M3b 和 M1/M2/M3 的换算：三口径报告。

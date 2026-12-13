@@ -53,7 +53,7 @@ Start here if you are new to this repository, or if you are starting a new agent
 | [docs/earnings-outlier-filter-2026-11.md](docs/earnings-outlier-filter-2026-11.md) | 妖股/峰值业绩过滤实验：2022 归因、规则、回测（默认不启用） |
 | [docs/three-start-metrics-2026-11.md](docs/three-start-metrics-2026-11.md) | M1/M2/M3 三个起点口径：2015 空仓、首次建仓、2015 起投 |
 | [docs/consolidated-metrics-2026-11.md](docs/consolidated-metrics-2026-11.md) | 1052 vs 932 全量合并：M1/M2/M3/M3b 横向对比 |
-| [docs/etf-valuation-trend-2026-11.md](docs/etf-valuation-trend-2026-11.md) | 三只 ETF（南方/华夏自由现金流、易方达价值100）的 PE/PB 趋势、口径与敏感性 |
+| [docs/etf-valuation-trend-2026-11.md](docs/etf-valuation-trend-2026-11.md) | 三只 ETF + 国信价值100（南方/华夏自由现金流、易方达价值100、国信价值100）的 PE/PB 趋势、口径与敏感性 |
 | [docs/backtesting-operations-qa.md](docs/backtesting-operations-qa.md) | 日常回测 Q&A、命令速查、故障排查 |
 | [backtesting/README.md](backtesting/README.md) | 回测引擎结构、CLI、输出说明 |
 | [AGENTS.md](AGENTS.md) | Agent 工作约定、目录结构、策略逻辑 |
