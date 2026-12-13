@@ -15,7 +15,7 @@ REPORTS = [
     ('1052-div', '02', '1052 × 股息', 'grid-v1-1052-div-2026-11.md'),
     ('932-nodiv', '03', '932 × 非股息', 'grid-v1-932-nodiv-2026-11.md'),
     ('932-div', '04', '932 × 股息', 'grid-v1-932-div-2026-11.md'),
-    ('1071-quick', '05', '1071 快速 3×2', 'grid-v1-3x2-quick-2026-12.md'),
+    ('1071-quick', '05', '1071 快速 2×3', 'grid-v1-2x3-quick-2026-12.md'),
     ('audit', 'A', '附录：股息口径审计', 'dividend-audit-2026-11.md'),
 ]
 MD_ANCHORS = {f: f'#report-{rid}' for rid, _, _, f in REPORTS}
@@ -304,7 +304,7 @@ def build_html() -> str:
         <div class="kpi"><b>15.53%</b><span>1052 股息推荐 M3b</span></div>
       </div>
     </section>
-    <div class="notice"><b>阅读提示：</b>本合订本包含 1 份汇总 + 4 份子报告 + 1071 快速 3×2 + 股息口径审计附录。股息格 <code>declared</code> 用“预案日 + 最终金额”；预案日选股合理，只有最终金额≠初始预案时才会高估；<code>paid</code> 是保守下界。剔除 2021 / 剔除自身最高年两项稳健性检验<strong>只针对股息模式</strong>。</div>
+    <div class="notice"><b>阅读提示：</b>本合订本包含 1 份汇总 + 4 份子报告 + 1071 快速 2×3 + 股息口径审计附录。股息格 <code>declared</code> 用“预案日 + 最终金额”；预案日选股合理，只有最终金额≠初始预案时才会高估；<code>paid</code> 是保守下界。剔除 2021 / 剔除自身最高年两项稳健性检验<strong>只针对股息模式</strong>。</div>
     {''.join(sections)}
   </main>
 </div>
