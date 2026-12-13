@@ -185,6 +185,35 @@ python query_stock_valuation.py --stock_code 600519
 python query_top_stocks.py --indicator roe_ttm --top_n 20
 ```
 
+## 数据抓取：同一份数据，akshare 有多家源，卡住就换源
+
+akshare 里价格、财务这些常用数据几乎都有多家供应商的接口（文档：
+<https://akshare.akfamily.xyz/data/stock/stock.html>）。**任何一个接口卡住或报错，
+不要一直重试同一条链路**——先超时，再换一家，这才是这类脚本的正确写法。
+
+常用等价接口（按优先顺序）：
+
+| 数据 | 首选 | 备选 1 | 备选 2 |
+|---|---|---|---|
+| A 股日线（含后复权） | `stock_zh_a_daily`（新浪，`adjust="hfq"` / `""`） | `stock_zh_a_hist`（东财，`adjust="hfq"`，中文列名） | `stock_zh_a_hist_tx`（腾讯，`adjust="hfq"`） |
+| 财务摘要 | `stock_financial_abstract_ths`（同花顺，`indicator="按单季度"`） | `stock_financial_abstract`（新浪） | `stock_financial_analysis_indicator`（新浪）/ `..._em`（东财） |
+| 指数成分 | `index_stock_cons_csindex`（中证） | `index_detail_cni`（国证） | 交易所/官网静态文件 |
+
+落地规则：
+
+1. **必须带超时**。akshare 内部多数 `requests` 调用没有 timeout，会无限挂起。
+   用守护线程 + `queue` 包一层（现成实现见 `scripts/update_stock_lists.py` 的
+   `_call_with_timeout()` / `_retry()`），或给支持 `timeout` 参数的接口显式传入。
+2. **超时就换源，不换就等于没超时**。同一家最多重试 1 次（抖动），之后立刻切下一家；
+   换源要写日志（用了哪家、为什么切）。
+3. **换源后必须校验**：行数、日期区间是否覆盖预期、最新交易日是否为最近交易日、
+   关键列非空。校验不过就继续换下一家。
+4. **后复权基准各家不同**：同一只股票的整段价格序列必须来自同一家源，不能把新浪的
+   前一天和东财的后一天拼在一起。切换源后要重下该股票的完整历史，而不是只补增量。
+5. **不复权价**（`close_na`）用于估值、**后复权价**（`close`）用于收益，两者都要拿到
+   且日期对齐；缺一边就不要入库。
+6. 抓取结果尽量记下数据来源（日志或 metadata），事后能解释"这段数据是谁给的"。
+
 ## Backtesting Architecture
 
 ### Strategy Logic
