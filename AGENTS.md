@@ -12,7 +12,7 @@ A Python-based stock analysis tool for A-share market investing. Two main compon
 
 - Stock pool: current union is **1071** after the new GX100 list (`gx100_list_20261130.csv`).
   Historical reports use 1052; `--pool legacy` (932) is fixed. `--pool union` now means 1071.
-- 1071 quick 2x3 (2026-12, after tax): nodiv 11.26%, div ROE65 15.26% (ROE55 boundary 16.28%);
+- 1071 quick 3x2 (2026-12, after tax): nodiv 11.26%, div ROE65 15.26% (ROE55 boundary 16.28%);
   based on a 10-spec mini-grid, not the full 225-spec grid.
 - Backtest data: prices/financials through **2026-11-06** in `data/input/backtesting/`.
 - Last annual rebalance: 2026-04-30 cutoff → 2026-05-06.
