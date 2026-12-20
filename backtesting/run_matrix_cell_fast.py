@@ -30,7 +30,7 @@ def work(task):
     import universe_compare as uc
     from backtest_engine import run_backtest
     from performance import calculate_performance
-    row,pool,mode,div_tax=task
+    row,pool,mode,div_tax,end_date=task
     uc.set_pool(pool)
     filters=[x for x in str(row['filters']).split('+') if x]
     config.FILTER_INDICATORS=filters
@@ -42,7 +42,7 @@ def work(task):
     config.DIVIDEND_TAX_ENABLED=bool(div_tax)
     ranking='div' if mode=='div' else row['ranking']
     try:
-        r=run_backtest('2015-01-01','2026-11-06',frequency='annual',ranking_method=ranking,
+        r=run_backtest('2015-01-01',end_date,frequency='annual',ranking_method=ranking,
                        filter_indicators=filters, ignore_first_cutoff_new_stock=True)
         p=calculate_performance(r['equity_curve'],r['cutoff_dates'],r['trade_records'])
         s=dict(spec_id=row['spec_id'],filters=row['filters'],ranking=ranking,trim=trim,
@@ -65,10 +65,11 @@ if __name__=='__main__':
     ap.add_argument('--workers',type=int,default=4)
     ap.add_argument('--dividend_tax',action='store_true',help='兼容旧命令；默认已开启')
     ap.add_argument('--no_dividend_tax',action='store_true',help='关闭红利税')
+    ap.add_argument('--end_date',default='2026-11-06')
     a=ap.parse_args()
     os.makedirs(a.out,exist_ok=True)
     specs=pd.read_csv(a.specs,dtype={'trim':str})
-    tasks=[(row,a.pool,a.mode,not a.no_dividend_tax) for _,row in specs.iterrows()]
+    tasks=[(row,a.pool,a.mode,not a.no_dividend_tax,a.end_date) for _,row in specs.iterrows()]
     import multiprocessing as mp
     with mp.Pool(a.workers,initializer=init,initargs=(a.pool,)) as pool:
         results=pool.map(work,tasks)
