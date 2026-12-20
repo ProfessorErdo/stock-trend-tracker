@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-13T19:52:24+08:00",
-  "data_as_of": "2026-12-11",
+  "generated_at": "2026-12-20T18:20:38+08:00",
+  "data_as_of": "2026-12-18",
   "data_quality": {
-    "latest_price_date": "2026-12-11",
+    "latest_price_date": "2026-12-18",
     "latest_equity_date": "2026-11-06",
     "complete": true,
     "benchmark_extended": true
@@ -11,18 +11,19 @@
   "rebalance_date": "2026-05-06",
   "holding_until": "2027-05",
   "summary": {
-    "portfolio_return_pct": 11.32,
-    "benchmark_return_pct": -3.34,
-    "excess_return_pp": 14.66,
+    "portfolio_return_pct": 9.94,
+    "benchmark_return_pct": -3.33,
+    "excess_return_pp": 13.27,
     "qualifying_count": 0,
     "holding_count": 5,
-    "new_candidate_count": 4,
+    "new_candidate_count": 5,
     "dropped_count": 5,
     "new_candidates": [
       "渤海租赁",
-      "九安医疗",
+      "宏创控股",
       "中孚实业",
-      "招商证券"
+      "招商证券",
+      "桐昆股份"
     ],
     "dropped_names": [
       "杭州银行",
@@ -174,9 +175,9 @@
       "benchmark": 99.53
     },
     {
-      "date": "2026-12-11",
-      "portfolio": 111.32,
-      "benchmark": 96.66
+      "date": "2026-12-18",
+      "portfolio": 109.94,
+      "benchmark": 96.67
     }
   ],
   "holdings": [
@@ -184,15 +185,15 @@
       "code": "600926",
       "name": "杭州银行",
       "weight_pct": 20.0,
-      "return_pct": 8.66,
-      "day_change_pct": -0.36,
-      "latest_price": 49.03,
+      "return_pct": 8.22,
+      "day_change_pct": 0.5,
+      "latest_price": 48.83,
       "qualifies": false,
       "failed_metrics": [
         "ROE"
       ],
       "metrics": {
-        "pe": 6.64,
+        "pe": 6.61,
         "pb": 0.92,
         "pr": 0.47,
         "roe": 14.09
@@ -229,25 +230,26 @@
         108.75,
         105.96,
         108.75,
-        108.66
+        108.66,
+        108.22
       ]
     },
     {
       "code": "601156",
       "name": "东航物流",
       "weight_pct": 20.0,
-      "return_pct": 30.97,
-      "day_change_pct": -0.73,
-      "latest_price": 23.69,
+      "return_pct": 33.13,
+      "day_change_pct": 0.17,
+      "latest_price": 24.08,
       "qualifies": false,
       "failed_metrics": [
         "PB",
         "ROE"
       ],
       "metrics": {
-        "pe": 11.57,
-        "pb": 1.62,
-        "pr": 0.82,
+        "pe": 11.79,
+        "pb": 1.65,
+        "pr": 0.84,
         "roe": 14.08
       },
       "sparkline": [
@@ -282,25 +284,25 @@
         125.76,
         118.57,
         126.81,
-        130.97
+        130.97,
+        133.13
       ]
     },
     {
       "code": "601319",
       "name": "中国人保",
       "weight_pct": 20.0,
-      "return_pct": 4.72,
-      "day_change_pct": -0.81,
-      "latest_price": 8.87,
+      "return_pct": 1.04,
+      "day_change_pct": -0.36,
+      "latest_price": 8.56,
       "qualifies": false,
       "failed_metrics": [
-        "PR",
         "ROE"
       ],
       "metrics": {
-        "pe": 10.18,
-        "pb": 0.98,
-        "pr": 1.03,
+        "pe": 9.76,
+        "pb": 0.94,
+        "pr": 0.99,
         "roe": 9.87
       },
       "sparkline": [
@@ -335,24 +337,25 @@
         103.78,
         104.96,
         104.84,
-        104.72
+        104.72,
+        101.04
       ]
     },
     {
       "code": "601601",
       "name": "中国太保",
       "weight_pct": 20.0,
-      "return_pct": -6.09,
-      "day_change_pct": -0.69,
-      "latest_price": 56.31,
+      "return_pct": -10.1,
+      "day_change_pct": -1.02,
+      "latest_price": 53.9,
       "qualifies": false,
       "failed_metrics": [
         "ROE"
       ],
       "metrics": {
-        "pe": 7.2,
-        "pb": 1.0,
-        "pr": 0.53,
+        "pe": 6.76,
+        "pb": 0.94,
+        "pr": 0.5,
         "roe": 13.6
       },
       "sparkline": [
@@ -387,24 +390,25 @@
         93.7,
         92.11,
         93.85,
-        93.91
+        93.91,
+        89.9
       ]
     },
     {
       "code": "601838",
       "name": "成都银行",
       "weight_pct": 20.0,
-      "return_pct": 18.34,
-      "day_change_pct": -0.62,
-      "latest_price": 32.19,
+      "return_pct": 17.42,
+      "day_change_pct": 0.26,
+      "latest_price": 31.94,
       "qualifies": false,
       "failed_metrics": [
         "ROE"
       ],
       "metrics": {
-        "pe": 6.75,
-        "pb": 0.97,
-        "pr": 0.47,
+        "pe": 6.68,
+        "pb": 0.96,
+        "pr": 0.46,
         "roe": 14.47
       },
       "sparkline": [
@@ -439,25 +443,26 @@
         117.39,
         118.09,
         119.56,
-        118.34
+        118.34,
+        117.42
       ]
     }
   ],
   "personal_portfolio": {
     "entry_date": "2026-05-06",
-    "as_of": "2026-12-11",
+    "as_of": "2026-12-18",
     "holding_count": 6,
     "positive_count": 4,
     "fully_qualifying_count": 0,
-    "total_return_pct": 10.57,
-    "algorithm_return_pct": 11.32,
-    "benchmark_return_pct": -3.34,
-    "vs_algorithm_pp": -0.75,
-    "vs_benchmark_pp": 13.91,
+    "total_return_pct": 10.54,
+    "algorithm_return_pct": 9.94,
+    "benchmark_return_pct": -3.33,
+    "vs_algorithm_pp": 0.6,
+    "vs_benchmark_pp": 13.87,
     "thresholds": {
-      "pe": 13.16,
-      "pb": 1.12,
-      "pr": 1.0,
+      "pe": 13.46,
+      "pb": 1.14,
+      "pr": 1.01,
       "roe": 14.55
     },
     "history": [
@@ -574,8 +579,8 @@
         "portfolio": 107.84
       },
       {
-        "date": "2026-12-11",
-        "portfolio": 110.57
+        "date": "2026-12-18",
+        "portfolio": 110.54
       }
     ],
     "stocks": [
@@ -583,9 +588,9 @@
         "code": "600519",
         "name": "贵州茅台",
         "metrics": {
-          "pe": 23.48,
-          "pb": 7.43,
-          "pr": 0.73,
+          "pe": 23.1,
+          "pb": 7.31,
+          "pr": 0.71,
           "roe": 32.36
         },
         "conditions": {
@@ -602,8 +607,8 @@
         "qualifies": false,
         "weight_pct": 31.16,
         "return_pct": 14.42,
-        "contribution_pp": 4.49,
-        "latest_price": 1542.0,
+        "contribution_pp": 4.5,
+        "latest_price": 1516.44,
         "sparkline": [
           99.85,
           96.94,
@@ -636,6 +641,7 @@
           110.61,
           109.62,
           112.64,
+          114.42,
           114.42
         ]
       },
@@ -661,9 +667,9 @@
         "passing_count": 2,
         "qualifies": false,
         "weight_pct": 21.88,
-        "return_pct": 22.47,
-        "contribution_pp": 4.92,
-        "latest_price": 93.31,
+        "return_pct": 22.46,
+        "contribution_pp": 4.91,
+        "latest_price": 93.3,
         "sparkline": [
           99.95,
           102.65,
@@ -696,15 +702,16 @@
           123.74,
           121.35,
           122.73,
-          122.47
+          122.47,
+          122.46
         ]
       },
       {
         "code": "600036",
         "name": "招商银行",
         "metrics": {
-          "pe": 7.28,
-          "pb": 0.94,
+          "pe": 7.33,
+          "pb": 0.95,
           "pr": 0.56,
           "roe": 13.09
         },
@@ -720,9 +727,9 @@
         "passing_count": 3,
         "qualifies": false,
         "weight_pct": 19.81,
-        "return_pct": 14.7,
-        "contribution_pp": 2.91,
-        "latest_price": 42.51,
+        "return_pct": 15.23,
+        "contribution_pp": 3.02,
+        "latest_price": 42.78,
         "sparkline": [
           99.84,
           99.08,
@@ -755,34 +762,34 @@
           118.97,
           115.13,
           114.05,
-          114.7
+          114.7,
+          115.23
         ]
       },
       {
         "code": "601318",
         "name": "中国平安",
         "metrics": {
-          "pe": 9.7,
-          "pb": 0.97,
-          "pr": 1.0,
+          "pe": 9.47,
+          "pb": 0.95,
+          "pr": 0.98,
           "roe": 9.7
         },
         "conditions": {
           "pe": true,
           "pb": true,
-          "pr": false,
+          "pr": true,
           "roe": false
         },
         "failed_metrics": [
-          "PR",
           "ROE"
         ],
-        "passing_count": 2,
+        "passing_count": 3,
         "qualifies": false,
         "weight_pct": 17.49,
-        "return_pct": -2.5,
-        "contribution_pp": -0.44,
-        "latest_price": 54.98,
+        "return_pct": -4.08,
+        "contribution_pp": -0.71,
+        "latest_price": 53.69,
         "sparkline": [
           101.18,
           93.49,
@@ -815,16 +822,17 @@
           98.27,
           97.48,
           97.69,
-          97.5
+          97.5,
+          95.92
         ]
       },
       {
         "code": "600938",
         "name": "中国海油",
         "metrics": {
-          "pe": 9.8,
-          "pb": 1.64,
-          "pr": 0.59,
+          "pe": 10.13,
+          "pb": 1.69,
+          "pr": 0.6,
           "roe": 16.75
         },
         "conditions": {
@@ -839,9 +847,9 @@
         "passing_count": 3,
         "qualifies": false,
         "weight_pct": 6.94,
-        "return_pct": -21.03,
-        "contribution_pp": -1.46,
-        "latest_price": 28.82,
+        "return_pct": -18.88,
+        "contribution_pp": -1.31,
+        "latest_price": 29.79,
         "sparkline": [
           94.94,
           95.37,
@@ -874,14 +882,15 @@
           82.42,
           84.26,
           81.5,
-          78.97
+          78.97,
+          81.12
         ]
       },
       {
         "code": "000651",
         "name": "格力电器",
         "metrics": {
-          "pe": 8.97,
+          "pe": 8.93,
           "pb": 1.49,
           "pr": 0.54,
           "roe": 16.57
@@ -898,9 +907,9 @@
         "passing_count": 3,
         "qualifies": false,
         "weight_pct": 2.72,
-        "return_pct": 5.42,
-        "contribution_pp": 0.15,
-        "latest_price": 39.75,
+        "return_pct": 5.14,
+        "contribution_pp": 0.14,
+        "latest_price": 39.57,
         "sparkline": [
           99.9,
           100.83,
@@ -933,21 +942,22 @@
           107.45,
           105.87,
           106.76,
-          105.42
+          105.42,
+          105.14
         ]
       }
     ]
   },
   "screen": {
-    "as_of": "2026-12-11",
-    "universe_size": 1071,
-    "valid_samples": 958,
-    "passed_count": 4,
-    "target_count": 4,
+    "as_of": "2026-12-18",
+    "universe_size": 1134,
+    "valid_samples": 1012,
+    "passed_count": 5,
+    "target_count": 5,
     "thresholds": {
-      "pe": 13.16,
-      "pb": 1.12,
-      "pr": 1.0,
+      "pe": 13.46,
+      "pb": 1.14,
+      "pr": 1.01,
       "roe": 14.55
     },
     "candidates": [
@@ -959,24 +969,24 @@
         "in_portfolio": false,
         "new_to_portfolio": true,
         "metrics": {
-          "pe": 5.32,
-          "pb": 0.95,
+          "pe": 5.37,
+          "pb": 0.96,
           "pr": 0.3,
           "roe": 17.75
         }
       },
       {
-        "code": "002432",
-        "name": "九安医疗",
+        "code": "002379",
+        "name": "宏创控股",
         "rank": 2,
         "target": true,
         "in_portfolio": false,
         "new_to_portfolio": true,
         "metrics": {
-          "pe": 3.94,
-          "pb": 1.11,
-          "pr": 0.16,
-          "roe": 25.31
+          "pe": 5.93,
+          "pb": 0.93,
+          "pr": 0.07,
+          "roe": 87.09
         }
       },
       {
@@ -987,8 +997,8 @@
         "in_portfolio": false,
         "new_to_portfolio": true,
         "metrics": {
-          "pe": 5.51,
-          "pb": 1.01,
+          "pe": 5.59,
+          "pb": 1.02,
           "pr": 0.3,
           "roe": 18.58
         }
@@ -1001,10 +1011,24 @@
         "in_portfolio": false,
         "new_to_portfolio": true,
         "metrics": {
-          "pe": 6.65,
+          "pe": 6.6,
           "pb": 1.06,
-          "pr": 0.42,
+          "pr": 0.41,
           "roe": 15.95
+        }
+      },
+      {
+        "code": "601233",
+        "name": "桐昆股份",
+        "rank": 5,
+        "target": true,
+        "in_portfolio": false,
+        "new_to_portfolio": true,
+        "metrics": {
+          "pe": 6.33,
+          "pb": 1.14,
+          "pr": 0.36,
+          "roe": 17.82
         }
       }
     ]
@@ -1019,7 +1043,7 @@
       "pr": 1.1875,
       "roe": 14.105
     },
-    "screen_universe_size": 1071,
+    "screen_universe_size": 1134,
     "screen_universe_snapshot": "当前动态股票池",
     "valuation_quantile": 25,
     "roe_quantile": 75,
