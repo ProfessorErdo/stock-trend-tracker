@@ -13,7 +13,7 @@ A Python-based stock analysis tool that queries financial and price data, calcul
 - **Individual Stock Query**: Query and visualize valuation data for a specific stock
 - **Top Stocks Ranking**: Find top N stocks based on valuation indicators
 
-**2026-12-31 全量计划**：3 池 × 225 组 = 675 组，税后，终点 2026-12-31；清单 [manifest_675.csv](backtesting/grids/full_20261231/manifest_675.csv)，计划 [全量回测计划](docs/grid-v1-3x2-full-plan-2026-12.md)。
+**2026-12-31 全量计划**：3 池 × 225 组 = 675 组，税后，终点 2026-12-31；清单 [manifest_675.csv](backtesting/grids/full_20261231/manifest_675.csv)，计划 [全量回测计划](docs/grid-v1-3x2-full-plan-2026-12.md)。注意：2026-04-30 年度筛选的最新财报是 2026Q1，不是 FY2025 年报（FY2025 年报同日可用，进入历史年度）。
 
 **1134 快速（2026-12-18，税后）**：非股息 **11.97%**、股息 ROE65 **15.72%**；1052 为 11.34%/15.73%，932 为 10.87%/15.29%。**1071 已删除**（与 1134 持仓相同、收益更低）；主矩阵固定为 932/1052/1134（2×3）。详见 [2×3 快速矩阵](docs/grid-v1-2x3-quick-2026-12.md)。
 

@@ -28,6 +28,7 @@ A Python-based stock analysis tool for A-share market investing. Two main compon
   manifest `backtesting/grids/full_20261231/manifest_675.csv`, runner
   `backtesting/run_full_grid_20261231.sh`, plan `docs/grid-v1-3x2-full-plan-2026-12.md`.
   FY2026 annual reports are not available until 2027-04-30, so the real rebalance rerun is then.
+  Note: 2026-04-30 selection uses 2026Q1 (latest report_date); FY2025 annual is also available that day.
 - Backtest data: prices/financials through **2026-12-18** in `data/input/backtesting/`.
 - Last annual rebalance: 2026-04-30 cutoff → 2026-05-06.
 - **Next annual rebalance: 2027-04-30 cutoff → first trading day of May 2027.**
