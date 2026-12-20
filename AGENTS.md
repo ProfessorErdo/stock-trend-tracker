@@ -20,11 +20,10 @@ A Python-based stock analysis tool for A-share market investing. Two main compon
   blank `weight` column of the latest per-pool file (no new files, no membership change).
   **Pending as of 2026-12-20** in the 20261218 files: hongli 20 / honglidibo 10 / gx100 28 /
   zzfc 36 blank weights (the update run prints this reminder automatically).
-- 1134 quick 2x4 (2026-12, after tax): same-period 2026-11-06 nodiv 11.85%, div ROE65 15.63%;
-  latest 2026-12-18 nodiv 11.97%, div ROE65 15.72%; 10-spec mini-grid, not full 225.
-- Recommend retiring **1071** from the active matrix: 1071 vs 1052 is +0.06pp nodiv/-0.19pp div;
-  1134 has the same 2026 dividend holdings as 1071 but better returns. Preferred final matrix:
-  932/1052/1134 (2x3), pending confirmation.
+- 1134 quick 2x3 (2026-12-18, after tax): nodiv 11.97%, div ROE65 15.72%; 1052 11.34%/15.73%,
+  932 10.87%/15.29%. 10-spec mini-grid, not full 225.
+- **1071 retired** from the active matrix: 1071 vs 1052 is small and 1134 has the same 2026
+  dividend holdings with better returns. Final matrix: 932/1052/1134 (2x3).
 - Backtest data: prices/financials through **2026-12-18** in `data/input/backtesting/`.
 - Last annual rebalance: 2026-04-30 cutoff → 2026-05-06.
 - **Next annual rebalance: 2027-04-30 cutoff → first trading day of May 2027.**
@@ -58,8 +57,8 @@ A Python-based stock analysis tool for A-share market investing. Two main compon
   lower bound, not the true proposal strategy. Paid after tax: 1052 div M3b 12.12%, 2020+ 13.73%;
   932 div M3b 9.34%, 2020+ 12.27%. True value is likely between paid and declared; need initial
   proposal amounts to settle.
-- 1134 quick (2026-12): same-period nodiv PB10/ROE70 11.85%; div ROE65 15.63%, ROE60 boundary
-  16.37% (MDD -40.6%); latest nodiv 11.97%, div ROE65 15.72%. 1071 is redundant (retire).
+- 1134 quick (2026-12-18): nodiv PB10/ROE70 11.97%; div ROE65 15.72%, ROE60 16.59% (MDD -40.6%);
+  1071 is deleted from the active matrix.
 - 932 (grid_v1): full-period max PB15/ROE65 + N6, after-tax M3b 15.01%, MDD -34.2%;
   robustness-first PB10/ROE60/N5, after-tax 14.76% (pre-tax 14.79%); ex-2021 15.34% and
   drop-own-best 15.03% are pre-tax grid metrics.

@@ -13,7 +13,7 @@ A Python-based stock analysis tool that queries financial and price data, calcul
 - **Individual Stock Query**: Query and visualize valuation data for a specific stock
 - **Top Stocks Ranking**: Find top N stocks based on valuation indicators
 
-**1134 快速（2026-12，税后）**：同区间非股息 **11.85%**、股息 ROE65 **15.63%**；最新 2026-12-18 非股息 **11.97%**、股息 ROE65 **15.72%**。1134 股息 ROE60 16.37%/16.59% 但回撤 -40.6%，不默认。**建议删除 1071**：它与 1134 持仓相同、收益更低；最终矩阵建议 932/1052/1134（2×3）。详见 [2×4 快速矩阵](docs/grid-v1-2x4-quick-2026-12.md)。
+**1134 快速（2026-12-18，税后）**：非股息 **11.97%**、股息 ROE65 **15.72%**；1052 为 11.34%/15.73%，932 为 10.87%/15.29%。**1071 已删除**（与 1134 持仓相同、收益更低）；主矩阵固定为 932/1052/1134（2×3）。详见 [2×3 快速矩阵](docs/grid-v1-2x3-quick-2026-12.md)。
 
 **当前推荐（2026-11，grid_v1，税后）**：1052 **PB10/ROE65 + 股息率**（税后 15.45%，税前 15.53%，paid 税后 12.12%）；932 全期最高 **PB15/ROE65 + N6**（税后 15.01%，税前 15.07%，paid 税后 9.34%），稳健优先 **PB10/ROE60**（税后 14.76%，ex-2021 15.34%、剔自身最高年 15.03% 为税前口径）。2023-2026 无股息版反超，需监控。**默认已开启红利税**；详见 [股息口径审计](docs/dividend-audit-2026-11.md)。
 
@@ -43,7 +43,7 @@ Start here if you are new to this repository, or if you are starting a new agent
 | [docs/grid-v1-1052-div-2026-11.md](docs/grid-v1-1052-div-2026-11.md) | grid_v1 · 1052 × 股息 |
 | [docs/grid-v1-932-nodiv-2026-11.md](docs/grid-v1-932-nodiv-2026-11.md) | grid_v1 · 932 × 非股息 |
 | [docs/grid-v1-932-div-2026-11.md](docs/grid-v1-932-div-2026-11.md) | grid_v1 · 932 × 股息 |
-| [docs/grid-v1-2x4-quick-2026-12.md](docs/grid-v1-2x4-quick-2026-12.md) | **grid_v1 2×4 快速矩阵（1134）**：新指数清单后的四版本对比 |
+| [docs/grid-v1-2x3-quick-2026-12.md](docs/grid-v1-2x3-quick-2026-12.md) | **grid_v1 2×3 快速矩阵（1134）**：932/1052/1134；1071 已删除 |
 | [docs/html/grid-v1-reports-2026-11.html](docs/html/grid-v1-reports-2026-11.html) | **五份报告合订 HTML**（自包含、移动端适配、带目录、可打印） |
 | [docs/dividend-audit-2026-11.md](docs/dividend-audit-2026-11.md) | **股息口径审计**：declared 前视、paid 对照、幸存者偏差 |
 | [docs/matrix-1052-nodiv-2026-11.md](docs/matrix-1052-nodiv-2026-11.md) | 1052 × 非股息：121 组标准网格 |

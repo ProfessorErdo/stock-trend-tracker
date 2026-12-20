@@ -58,7 +58,7 @@ def work(task):
 
 if __name__=='__main__':
     ap=argparse.ArgumentParser()
-    ap.add_argument('--pool',choices=['union','legacy'],required=True)
+    ap.add_argument('--pool',choices=['union','legacy','union1052','union1071'],required=True)
     ap.add_argument('--mode',choices=['nodiv','div'],required=True)
     ap.add_argument('--specs',default='../data/processed/backtesting/matrix_20261121/specs.csv')
     ap.add_argument('--out',required=True)

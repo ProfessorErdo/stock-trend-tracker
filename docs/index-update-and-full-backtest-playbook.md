@@ -32,7 +32,7 @@
 | 3d | [`strategy-matrix-2026-11.md`](strategy-matrix-2026-11.md) | **2×2 总览**（旧版四宫格） | 过渡版，保留历史 |
 | 3e | [`matrix-summary-2026-11.md`](matrix-summary-2026-11.md) | 2×2 五份报告汇总（过渡版，121+pilot） | 历史 |
 | 3f | [`grid-v1-summary-2026-11.md`](grid-v1-summary-2026-11.md) | **grid_v1 2×2 汇总（当前标准）** | 138/87 网格、450 distinct、四格推荐 + 子报告 |
-| 3g | [`grid-v1-2x4-quick-2026-12.md`](grid-v1-2x4-quick-2026-12.md) | **2×4 快速矩阵（1134）** | 新指数清单后的四版本对比；建议删 1071 |
+| 3g | [`grid-v1-2x3-quick-2026-12.md`](grid-v1-2x3-quick-2026-12.md) | **2×3 快速矩阵（1134）** | 932/1052/1134；1071 已删除 |
 | 4 | [`universe-backtest-2026-11.md`](universe-backtest-2026-11.md) | 1052 池 M1/M2 明细 | 主报告 1052 部分的展开 |
 | 5 | [`universe-backtest-932-2026-11.md`](universe-backtest-932-2026-11.md) | 932 池 M1/M2 对照 | 主报告 932 部分的展开 |
 | 6 | [`three-start-metrics-2026-11.md`](three-start-metrics-2026-11.md) | M1/M2/M3/M3b 定义 | 解释主报告口径 |
@@ -115,7 +115,7 @@ README / playbook（入口）
 
 **以后只把 M3b 当主指标**；M1/M2/M3 只在需要解释时计算，不再作为排名依据。
 
-**2×2 定义**：`(1052, 932) × (非股息排名, 股息率排名)`。当前用 **grid_v1**；2026-12 后 `--pool union` 已变为 **1134**，旧的 1052/1071 报告是历史结果。快速 2×4 见 [`grid-v1-2x4-quick-2026-12.md`](grid-v1-2x4-quick-2026-12.md)（1134 仅 10 组 mini-grid，全量待补）；建议删 1071，最终 932/1052/1134 2×3。
+**2×2 定义**：`(1052, 932) × (非股息排名, 股息率排名)`。当前用 **grid_v1**；2026-12 后 `--pool union` 已变为 **1134**，旧的 1052/1071 报告是历史结果。快速 2×3 见 [`grid-v1-2x3-quick-2026-12.md`](grid-v1-2x3-quick-2026-12.md)（1134 仅 10 组 mini-grid，全量待补）；1071 已删除，主矩阵为 932/1052/1134。
 
 - 股息：**138 distinct/池**（PB-only 120 + 过滤 core 6 + 组合补充 12）
 - 非股息：**87 distinct/池**（核心 35 + 阈值面 44 + trim/N 8）

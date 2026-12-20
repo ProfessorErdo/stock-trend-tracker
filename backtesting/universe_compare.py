@@ -195,6 +195,16 @@ def set_pool(mode):
     elif mode == "latest":
         config.EXISTING_STOCK_POOL_FILES = copy.deepcopy(DEFAULT_POOL_FILES)
         config.STOCK_POOL_LATEST_ONLY = True
+    elif mode in ("union1052", "union1071"):
+        # 复原历史池：去掉 20261218 清单；1052 再去掉 GX100 池。
+        files = copy.deepcopy(DEFAULT_POOL_FILES)
+        for name, paths in list(files.items()):
+            if mode == "union1052" and name == "gx100":
+                del files[name]
+                continue
+            files[name] = [p for p in paths if "20261218" not in p]
+        config.EXISTING_STOCK_POOL_FILES = files
+        config.STOCK_POOL_LATEST_ONLY = False
     else:
         config.EXISTING_STOCK_POOL_FILES = copy.deepcopy(DEFAULT_POOL_FILES)
         config.STOCK_POOL_LATEST_ONLY = False
