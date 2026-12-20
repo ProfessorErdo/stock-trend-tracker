@@ -15,7 +15,7 @@ HARDCODED_STOCK_TYPES = {
 }
 
 # Stock types that auto-detect latest file (pattern: {stock_type}_list_*.csv)
-AUTO_DETECT_STOCK_TYPES = ["hongli", "honglidibo", "hs300", "zz500", "gz100", "gzfc", "zzfc"]
+AUTO_DETECT_STOCK_TYPES = ["hongli", "honglidibo", "hs300", "zz500", "gz100", "gx100", "gzfc", "zzfc"]
 
 # Data directory for stock list files
 DATA_INPUT_DIR = "../data/input"

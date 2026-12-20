@@ -156,33 +156,41 @@ EXISTING_STOCK_POOL_FILES = {
     "hs300": [
         os.path.join(BASE_DIR, "data", "input", "hs300_list_20251213.csv"),
         os.path.join(BASE_DIR, "data", "input", "hs300_list_20261030.csv"),
+        os.path.join(BASE_DIR, "data", "input", "hs300_list_20261218.csv"),
     ],
     "zz500": [
         os.path.join(BASE_DIR, "data", "input", "zz500_list_20251216.csv"),
         os.path.join(BASE_DIR, "data", "input", "zz500_list_20261030.csv"),
+        os.path.join(BASE_DIR, "data", "input", "zz500_list_20261218.csv"),
     ],
     "hongli": [
         os.path.join(BASE_DIR, "data", "input", "hongli_list_20251213.csv"),
         os.path.join(BASE_DIR, "data", "input", "hongli_list_20260930.csv"),
+        os.path.join(BASE_DIR, "data", "input", "hongli_list_20261218.csv"),
     ],
     "honglidibo": [
         os.path.join(BASE_DIR, "data", "input", "honglidibo_list_20251213.csv"),
         os.path.join(BASE_DIR, "data", "input", "honglidibo_list_20260930.csv"),
+        os.path.join(BASE_DIR, "data", "input", "honglidibo_list_20261218.csv"),
     ],
     "gz100": [
         os.path.join(BASE_DIR, "data", "input", "gz100_list_20260227.csv"),
         os.path.join(BASE_DIR, "data", "input", "gz100_list_20261030.csv"),
+        os.path.join(BASE_DIR, "data", "input", "gz100_list_20261130.csv"),
     ],
     "gx100": [
         os.path.join(BASE_DIR, "data", "input", "gx100_list_20261130.csv"),
+        os.path.join(BASE_DIR, "data", "input", "gx100_list_20261218.csv"),
     ],
     "gzfc": [
         os.path.join(BASE_DIR, "data", "input", "gzfc_list_20260227.csv"),
         os.path.join(BASE_DIR, "data", "input", "gzfc_list_20261030.csv"),
+        os.path.join(BASE_DIR, "data", "input", "gzfc_list_20261130.csv"),
     ],
     "zzfc": [
         os.path.join(BASE_DIR, "data", "input", "zzfc_list_20260316.csv"),
         os.path.join(BASE_DIR, "data", "input", "zzfc_list_20260930.csv"),
+        os.path.join(BASE_DIR, "data", "input", "zzfc_list_20261218.csv"),
     ],
 }
 

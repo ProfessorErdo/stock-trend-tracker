@@ -39,8 +39,10 @@ from __future__ import annotations
 
 import argparse
 import os
+import queue
 import re
 import sys
+import threading
 import time
 from datetime import datetime
 from typing import Iterable
@@ -93,6 +95,44 @@ def _get(url: str, **params) -> requests.Response:
             last = exc
             time.sleep(1.5 * (attempt + 1))
     raise RuntimeError(f"请求失败: {url} {params} -> {last}")
+
+
+def _call_with_timeout(func, *args, timeout: float = 90, **kwargs):
+    """在线程里跑 func，超时即放弃。
+
+    akshare 内部的 requests 调用没有超时，遇到 oss-ch/cnindex 卡住会永久挂起；
+    用守护线程 + 队列可以保证脚本不会卡死（泄漏的线程随进程退出）。
+    """
+    box: queue.Queue = queue.Queue()
+
+    def _run():
+        try:
+            box.put(("ok", func(*args, **kwargs)))
+        except BaseException as exc:  # noqa: BLE001
+            box.put(("err", exc))
+
+    worker = threading.Thread(target=_run, daemon=True)
+    worker.start()
+    try:
+        status, payload = box.get(timeout=timeout)
+    except queue.Empty:
+        raise TimeoutError(f"{getattr(func, '__name__', func)} 超时 {timeout}s")
+    if status == "err":
+        raise payload
+    return payload
+
+
+def _retry(func, *args, attempts: int = 3, timeout: float = 90, **kwargs):
+    """带超时 + 重试的下载调用；任一次成功即返回。"""
+    errors = []
+    for attempt in range(1, attempts + 1):
+        try:
+            return _call_with_timeout(func, *args, timeout=timeout, **kwargs)
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"第{attempt}次: {exc}")
+            print(f"     ! {getattr(func, '__name__', func)} 失败（{exc}），重试 ...")
+            time.sleep(2 * attempt)
+    raise RuntimeError(f"{getattr(func, '__name__', func)} 连续 {attempts} 次失败: {errors}")
 
 
 # --------------------------------------------------------------------------
@@ -215,7 +255,7 @@ def fetch_fundamentals_with_fallback(
 ) -> pd.DataFrame:
     """个别公司（如部分科创板）最新一季报披露较晚，向前回退到上一期。"""
     codes = set(codes)
-    frames = [fetch_fundamentals(primary)]
+    frames = [_retry(fetch_fundamentals, primary, timeout=180)]
 
     def still_missing(df: pd.DataFrame) -> set[str]:
         return codes - set(df.dropna(subset=["eps", "bps", "roe"]).index)
@@ -225,7 +265,7 @@ def fetch_fundamentals_with_fallback(
         if not missing:
             break
         print(f"   回退到 {period} 补齐 {len(missing)} 只缺失股票的财务数据 ...")
-        frames.append(fetch_fundamentals(period))
+        frames.append(_retry(fetch_fundamentals, period, timeout=180))
 
     combined = frames[0].copy()
     for extra in frames[1:]:
@@ -315,15 +355,29 @@ def build_hs300_like(
     return df
 
 
-def build_weighted(pool: str, raw: pd.DataFrame) -> pd.DataFrame:
+def build_weighted(pool: str, cons: pd.DataFrame, weights: pd.DataFrame | None = None) -> pd.DataFrame:
+    """以最新成分清单为准，权重按代码从权重文件匹配。
+
+    中证的权重文件（closeweight）更新比成分清单（cons）慢，调仓后一段时间内
+    权重文件还是调仓前的。此时成分以 cons 为准，权重只对仍在权重文件里的股票
+    有值，新成分留空，等中证发布新权重后再刷。
+    """
+    out = cons.copy()
+    out["code"] = out["code"].astype(str).str.zfill(6)
+    if weights is not None and "code" in weights.columns:
+        w = weights.copy()
+        w["code"] = w["code"].astype(str).str.zfill(6)
+        out["weight"] = out["code"].map(w.set_index("code")["weight"])
+    else:
+        out["weight"] = pd.NA
+
     if pool in {"gx100", "zzfc"}:
         cols = ["date", "index_code", "index_name", "index_name_en", "code",
                 "name", "code_name", "exchange", "exchange_en", "weight"]
-        out = raw[cols].copy()
-        out["date"] = out["date"].astype(str).str.replace("-", "", regex=False)
     else:  # hongli / honglidibo
-        out = raw[["date", "index_code", "code", "name", "weight"]].copy()
-        out["date"] = out["date"].astype(str).str.replace("-", "", regex=False)
+        cols = ["date", "index_code", "code", "name", "weight"]
+    out = out[cols].copy()
+    out["date"] = out["date"].astype(str).str.replace("-", "", regex=False)
     out["weight"] = pd.to_numeric(out["weight"], errors="coerce").round(3)
     return out
 
@@ -384,17 +438,22 @@ def main() -> int:
     print("→ 拉取中证指数成分股 ...")
     csi_cons, csi_weight = {}, {}
     for pool, symbol in CSI_POOLS.items():
+        cons = _retry(fetch_csi_cons, symbol, timeout=120)
+        csi_cons[pool] = cons
+        msg = f"   {pool:10s} {symbol:8s} {len(cons):4d} 只 (成分日期 {cons['date'].iloc[0]})"
         if pool in CSI_WEIGHT_POOLS:
-            csi_weight[pool] = fetch_csi_weight(symbol)
-            print(f"   {pool:10s} {symbol:8s} {len(csi_weight[pool]):4d} 只")
-        else:
-            csi_cons[pool] = fetch_csi_cons(symbol)
-            print(f"   {pool:10s} {symbol:8s} {len(csi_cons[pool]):4d} 只")
+            weights = _retry(fetch_csi_weight, symbol, timeout=120)
+            csi_weight[pool] = weights
+            uncovered = len(set(cons["code"]) - set(weights["code"]))
+            msg += f" 权重日期 {weights['date'].iloc[0]}"
+            if uncovered:
+                msg += f"（{uncovered} 只新成分暂无权重）"
+        print(msg)
 
     print("→ 拉取国证指数成分股 ...")
     cni = {}
     for pool, symbol in CNI_POOLS.items():
-        cni[pool] = fetch_cni_detail(symbol)
+        cni[pool] = _retry(fetch_cni_detail, symbol, timeout=120)
         print(f"   {pool:10s} {symbol:8s} {len(cni[pool]):4d} 只")
 
     all_codes = set()
@@ -406,7 +465,7 @@ def main() -> int:
     fundamentals = fetch_fundamentals_with_fallback(period, all_codes)
 
     print(f"→ 拉取行情快照（腾讯，共 {len(all_codes)} 只）...")
-    quotes = fetch_quotes(all_codes)
+    quotes = _retry(fetch_quotes, all_codes, timeout=180)
 
     built: dict[str, tuple[pd.DataFrame, str]] = {}
     for pool in ("hs300", "zz500"):
@@ -415,10 +474,10 @@ def main() -> int:
             csi_cons[pool]["date"].astype(str).str.replace("-", "", regex=False).max(),
         )
     for pool in ("hongli", "honglidibo", "gx100", "zzfc"):
-        raw = csi_weight[pool]
+        cons = csi_cons[pool]
         built[pool] = (
-            build_weighted(pool, raw),
-            raw["date"].astype(str).str.replace("-", "", regex=False).max(),
+            build_weighted(pool, cons, csi_weight.get(pool)),
+            cons["date"].astype(str).str.replace("-", "", regex=False).max(),
         )
     for pool in ("gz100", "gzfc"):
         raw = cni[pool]
