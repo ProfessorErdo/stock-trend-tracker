@@ -24,6 +24,10 @@ A Python-based stock analysis tool for A-share market investing. Two main compon
   932 10.87%/15.29%. 10-spec mini-grid, not full 225.
 - **1071 retired** from the active matrix: 1071 vs 1052 is small and 1134 has the same 2026
   dividend holdings with better returns. Final matrix: 932/1052/1134 (2x3).
+- 2026-12-31 full-sweep plan (not run yet): 3 pools x 225 = 675 specs, tax on, end 2026-12-31;
+  manifest `backtesting/grids/full_20261231/manifest_675.csv`, runner
+  `backtesting/run_full_grid_20261231.sh`, plan `docs/grid-v1-3x2-full-plan-2026-12.md`.
+  FY2026 annual reports are not available until 2027-04-30, so the real rebalance rerun is then.
 - Backtest data: prices/financials through **2026-12-18** in `data/input/backtesting/`.
 - Last annual rebalance: 2026-04-30 cutoff → 2026-05-06.
 - **Next annual rebalance: 2027-04-30 cutoff → first trading day of May 2027.**

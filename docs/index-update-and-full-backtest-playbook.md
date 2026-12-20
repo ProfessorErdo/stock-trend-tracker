@@ -33,6 +33,7 @@
 | 3e | [`matrix-summary-2026-11.md`](matrix-summary-2026-11.md) | 2×2 五份报告汇总（过渡版，121+pilot） | 历史 |
 | 3f | [`grid-v1-summary-2026-11.md`](grid-v1-summary-2026-11.md) | **grid_v1 2×2 汇总（当前标准）** | 138/87 网格、450 distinct、四格推荐 + 子报告 |
 | 3g | [`grid-v1-2x3-quick-2026-12.md`](grid-v1-2x3-quick-2026-12.md) | **2×3 快速矩阵（1134）** | 932/1052/1134；1071 已删除 |
+| 3h | [`grid-v1-3x2-full-plan-2026-12.md`](grid-v1-3x2-full-plan-2026-12.md) | **2026-12-31 全量回测计划** | 675 组、耗时、QA、交付物 |
 | 4 | [`universe-backtest-2026-11.md`](universe-backtest-2026-11.md) | 1052 池 M1/M2 明细 | 主报告 1052 部分的展开 |
 | 5 | [`universe-backtest-932-2026-11.md`](universe-backtest-932-2026-11.md) | 932 池 M1/M2 对照 | 主报告 932 部分的展开 |
 | 6 | [`three-start-metrics-2026-11.md`](three-start-metrics-2026-11.md) | M1/M2/M3/M3b 定义 | 解释主报告口径 |
