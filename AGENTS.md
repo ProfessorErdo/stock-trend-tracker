@@ -10,8 +10,16 @@ A Python-based stock analysis tool for A-share market investing. Two main compon
 
 ## Current State & Docs (2026-11)
 
-- Stock pool: current union is **1071** after the new GX100 list (`gx100_list_20261130.csv`).
-  Historical reports use 1052; `--pool legacy` (932) is fixed. `--pool union` now means 1071.
+- Stock pool: current union is **1134** (`gx100_list_20261130.csv` + the 2026-12-18 lists;
+  the 8-pool current-snapshot union is 984). Historical reports use 1052; `--pool legacy`
+  (932) is fixed. `--pool union` now means 1134.
+- Index-list weights: after a CSI rebalance the closeweight (weights) file lags the cons
+  (membership) file. New constituents get a blank `weight` until CSI publishes the next
+  weight file (usually month-end). When it is out, run
+  `.venv/bin/python scripts/update_stock_lists.py --backfill-weights` — it fills only the
+  blank `weight` column of the latest per-pool file (no new files, no membership change).
+  **Pending as of 2026-12-20** in the 20261218 files: hongli 20 / honglidibo 10 / gx100 28 /
+  zzfc 36 blank weights (the update run prints this reminder automatically).
 - 1071 quick 2x3 (2026-12, after tax): nodiv 11.26%, div ROE65 15.26% (ROE55 boundary 16.28%);
   based on a 10-spec mini-grid, not the full 225-spec grid.
 - Backtest data: prices/financials through **2026-11-06** in `data/input/backtesting/`.

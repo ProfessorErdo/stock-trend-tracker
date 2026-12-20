@@ -38,6 +38,7 @@
 from __future__ import annotations
 
 import argparse
+import glob
 import os
 import queue
 import re
@@ -426,12 +427,68 @@ def update_config(new_files: dict[str, str]) -> None:
         fh.write(text)
 
 
+def _encoding_for(pool: str) -> str:
+    return "utf-8-sig" if pool in {"gz100", "gx100", "gzfc", "zzfc"} else "utf-8"
+
+
+def backfill_weights(out_dir: str = INPUT_DIR) -> int:
+    """把最新清单里的空权重用当前中证权重文件补上（只改 weight 列，不改成分/日期）。
+
+    中证 closeweight（权重）比 cons（成分）慢：调仓后新成分的权重要等到月底
+    中证发布新一期权重文件才有。平时跑更新脚本时会提示空权重数量，等权重文件
+    更新后再跑 ``--backfill-weights`` 即可。
+    """
+    print("→ 补空权重（只改最新清单的 weight 列）...")
+    remaining = {}
+    for pool in ("hongli", "honglidibo", "gx100", "zzfc"):
+        files = sorted(glob.glob(os.path.join(out_dir, f"{pool}_list_*.csv")))
+        if not files:
+            print(f"   {pool:10s} 无清单文件")
+            continue
+        path = files[-1]
+        enc = _encoding_for(pool)
+        df = pd.read_csv(path, dtype=str, sep=",", engine="python", encoding=enc)
+        if "weight" not in df.columns:
+            continue
+        blank = df["weight"].isna() | (df["weight"].astype(str).str.strip() == "")
+        n_blank = int(blank.sum())
+        if n_blank == 0:
+            print(f"   {pool:10s} {os.path.basename(path)} 权重齐全")
+            continue
+
+        weights = _retry(fetch_csi_weight, CSI_POOLS[pool], timeout=120)
+        w = weights.copy()
+        w["code"] = w["code"].astype(str).str.zfill(6)
+        wmap = w.set_index("code")["weight"].astype(float).round(3)
+        codes = df.loc[blank, "code"].astype(str).str.zfill(6)
+        fill = codes.map(wmap)
+        filled = int(fill.notna().sum())
+        df.loc[blank, "weight"] = fill.map(lambda v: f"{v:.3f}" if pd.notna(v) else "")
+        df.to_csv(path, index=False, sep=",", encoding=enc)
+        left = n_blank - filled
+        print(f"   {pool:10s} {os.path.basename(path)} 空 {n_blank} → 补 {filled}，"
+              f"仍空 {left}（权重日期 {weights['date'].iloc[0]}）")
+        if left:
+            remaining[pool] = left
+
+    if remaining:
+        print(f"\n仍有空权重 {remaining}：中证权重文件还没更新，等发布后再跑一次 --backfill-weights。")
+        return 1
+    print("\n全部权重已补齐。")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out-dir", default=INPUT_DIR)
     ap.add_argument("--dry-run", action="store_true", help="只打印结果，不写文件")
     ap.add_argument("--no-config-update", action="store_true")
+    ap.add_argument("--backfill-weights", action="store_true",
+                    help="只补最新清单里空白的 weight 列（等中证权重文件更新后跑），不拉成分、不建新文件")
     args = ap.parse_args()
+
+    if args.backfill_weights:
+        return backfill_weights(args.out_dir)
 
     os.makedirs(args.out_dir, exist_ok=True)
 
@@ -511,6 +568,17 @@ def main() -> int:
     effective = union - SKIP_STOCKS
     print(f"\n去重合计 {len(union)} 只；扣除 SKIP_STOCKS {sorted(SKIP_STOCKS)} 后 "
           f"{len(effective)} 只（与 backtest 日志一致）")
+
+    blanks = {
+        pool: int(built[pool][0]["weight"].isna().sum())
+        for pool in ("hongli", "honglidibo", "gx100", "zzfc")
+        if pool in built
+    }
+    blanks = {k: v for k, v in blanks.items() if v}
+    if blanks:
+        print(f"\n⚠ 权重文件滞后，以下池子新成分权重为空: {blanks}")
+        print("  中证发布新权重后运行: "
+              ".venv/bin/python scripts/update_stock_lists.py --backfill-weights")
     return 0
 
 

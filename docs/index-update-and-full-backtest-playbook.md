@@ -250,6 +250,13 @@ git status --short
 1. 从官方数据源下载 8 个指数的最新成分股。
 2. 在 `data/input/` 写入 `{pool}_list_{YYYYMMDD}.csv`，列格式与旧文件一致。
 3. 自动把新文件追加到 `backtesting/config.py` 的 `EXISTING_STOCK_POOL_FILES`，**保留历史各期**（回测取并集）。
+4. 中证 `closeweight`（权重文件）比 `cons`（成分清单）更新慢：调仓后新成分的 `weight` 先留空，脚本结束时会打印空权重提醒。等中证发布新一期权重（通常月底/次月初）后，再跑：
+
+```bash
+.venv/bin/python scripts/update_stock_lists.py --backfill-weights
+```
+
+它只补最新清单里空白的 `weight` 列，不新建文件、不改成分。**每次调仓后都要记得这一步**，脚本没补全时会以非零退出码提示仍有空权重。
 
 如果只想写 CSV、不想改 config：
 
