@@ -119,6 +119,10 @@ def main():
         for _,x in p['annual_returns'].iterrows(): a.append(dict(version=version,year=int(x['year']),return_=float(x['strategy_return'])))
         pd.DataFrame(a).to_csv(f'{OUT}/{version}_annual.csv',index=False)
         pd.DataFrame(r['trade_records']).to_csv(f'{OUT}/{version}_trades.csv',index=False)
+        pd.DataFrame(r['equity_curve'])[['date','strategy_equity']].to_csv(f'{OUT}/{version}_equity.csv',index=False)
+        for hx in r.get('holding_snapshots',[]):
+            if hx is not None and len(hx) and pd.Timestamp(hx.rebalance_date.iloc[0])==pd.Timestamp('2026-05-06'):
+                hx.to_csv(f'{OUT}/{version}_holdings_2026.csv',index=False)
         print(version,m,flush=True)
     res=pd.DataFrame(results); res.to_csv(f'{OUT}/meta_summary.csv',index=False)
     # source summary for reference

@@ -5,6 +5,7 @@ sys.path.insert(0, '.')
 import numpy as np, pandas as pd
 import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+plt.rcParams['font.sans-serif']=['Arial Unicode MS','Heiti TC','STHeiti','DejaVu Sans']
 import config
 import universe_compare as uc
 from backtest_engine import run_backtest
@@ -16,6 +17,14 @@ names = pd.read_csv('../data/input/stock_names_full.csv', dtype={'code':str}).se
 POOL_MODE = {'932':'legacy','1052':'union1052','1134':'union'}
 POOLS = ['932','1052','1134']
 MODES = ['div','nodiv']
+META_DIR = '../data/processed/backtesting/meta_vote_20261231'
+META = {'vote6':'6策略投票','vote3_div':'3股息投票'}
+
+
+def meta_hold_text(v):
+    h = pd.read_csv(f'{META_DIR}/{v}_holdings_2026.csv')
+    return ', '.join(f'{names.get(str(c).zfill(6), c)} {w*100:.1f}%' for c, w in zip(h.stock_code, h.weight))
+
 
 def load(pool, mode):
     d = pd.read_csv(f'{BASE}/{pool}_{mode}/summary.csv')
@@ -123,6 +132,10 @@ def main():
             d = summaries[(p,m)]; r = rec_row(d,m); recs[(p,m)] = r
             rr = run_rec(p,m,r); equity[(p,m)] = rr
             hold[(p,m)] = holdings_of(rr)
+    meta_summary = pd.read_csv(f'{META_DIR}/meta_summary.csv').set_index('version')
+    meta_annual = {v: pd.read_csv(f'{META_DIR}/{v}_annual.csv').set_index('year')['return_'] for v in META}
+    meta_equity = {v: pd.read_csv(f'{META_DIR}/{v}_equity.csv') for v in META}
+    meta_hold = {v: meta_hold_text(v) for v in META}
     # images + cell reports
     for p in POOLS:
         for m in MODES:
@@ -164,23 +177,29 @@ def main():
     for p in POOLS:
         for m in MODES:
             r=recs[(p,m)]; a=pd.read_csv(f'{BASE}/{p}_{m}/annual.csv'); a=a[a.spec_id==r.spec_id].set_index('year')['return_']; a.name=f'{p} {"div" if m=="div" else "nodiv"}'; ann6.append(a)
+    for v in META:
+        a = meta_annual[v]; a.name = META[v]; ann6.append(a)
     ann6 = pd.DataFrame(ann6)
-    fig, ax = plt.subplots(figsize=(13, 4.2)); im=ax.imshow(ann6.values*100,cmap='RdYlGn',aspect='auto',vmin=-40,vmax=60)
-    ax.set_xticks(range(ann6.shape[1]),ann6.columns,rotation=45); ax.set_yticks(range(6),ann6.index,fontsize=8)
-    for i in range(6):
+    fig, ax = plt.subplots(figsize=(13, 5.0)); im=ax.imshow(ann6.values*100,cmap='RdYlGn',aspect='auto',vmin=-40,vmax=60)
+    ax.set_xticks(range(ann6.shape[1]),ann6.columns,rotation=45); ax.set_yticks(range(len(ann6)),ann6.index,fontsize=8)
+    for i in range(len(ann6)):
         for j in range(ann6.shape[1]): ax.text(j,i,f'{ann6.values[i,j]*100:.0f}',ha='center',va='center',fontsize=7)
-    ax.set_title('Recommended of each cell: annual returns (%)'); fig.colorbar(im,ax=ax,shrink=.8); fig.tight_layout(); fig.savefig(f'{IMG}/summary_annual.png',dpi=160); plt.close(fig)
+    ax.set_title('Recommended cells + meta: annual returns (%)'); fig.colorbar(im,ax=ax,shrink=.8); fig.tight_layout(); fig.savefig(f'{IMG}/summary_annual.png',dpi=160); plt.close(fig)
     # summary equity/drawdown
     fig, ax = plt.subplots(figsize=(10, 5))
     for p in POOLS:
         for m in MODES:
             e=equity[(p,m)]['equity_curve']; e['date']=pd.to_datetime(e['date']); ax.plot(e.date,e.strategy_equity/e.strategy_equity.iloc[0],label=f'{p} {"div" if m=="div" else "no-div"}',lw=1.1)
-    ax.set_yscale('log'); ax.legend(fontsize=8,ncol=2); ax.set_title('Recommended equity, 6 cells'); fig.tight_layout(); fig.savefig(f'{IMG}/summary_equity.png',dpi=160); plt.close(fig)
+    for v in META:
+        e=meta_equity[v]; e['date']=pd.to_datetime(e['date']); ax.plot(e.date,e.strategy_equity/e.strategy_equity.iloc[0],label=META[v],lw=1.4,ls='--')
+    ax.set_yscale('log'); ax.legend(fontsize=8,ncol=3); ax.set_title('Recommended cells + meta equity'); fig.tight_layout(); fig.savefig(f'{IMG}/summary_equity.png',dpi=160); plt.close(fig)
     fig, ax = plt.subplots(figsize=(10, 4.2))
     for p in POOLS:
         for m in MODES:
             e=equity[(p,m)]['equity_curve']; e['date']=pd.to_datetime(e['date']); dd=e.strategy_equity/e.strategy_equity.cummax()-1; ax.plot(e.date,dd*100,label=f'{p} {"div" if m=="div" else "no-div"}',lw=1.0)
-    ax.legend(fontsize=8,ncol=2); ax.set_ylabel('drawdown (%)'); ax.set_title('Recommended drawdown, 6 cells'); fig.tight_layout(); fig.savefig(f'{IMG}/summary_drawdown.png',dpi=160); plt.close(fig)
+    for v in META:
+        e=meta_equity[v]; e['date']=pd.to_datetime(e['date']); dd=e.strategy_equity/e.strategy_equity.cummax()-1; ax.plot(e.date,dd*100,label=META[v],lw=1.4,ls='--')
+    ax.legend(fontsize=8,ncol=3); ax.set_ylabel('drawdown (%)'); ax.set_title('Recommended cells + meta drawdown'); fig.tight_layout(); fig.savefig(f'{IMG}/summary_drawdown.png',dpi=160); plt.close(fig)
     # summary md
     lines=['# grid_v1 · 3×2 全量汇总（2026-12-31）\n',
            '> 主指标：税后 M3b；首买 2015-05；数据截止 2026-12-31；3 池 × 2 排名 × 225 组 = **675 组**；税后 declared；**价格口径：不复权成交 + 现金分红入账**；详见 [价格审计](price-audit-2026-12-31.md)。\n',
@@ -189,12 +208,16 @@ def main():
            '| 排名 | 932 | 1052 | 1134 |','|---|---:|---:|---:|']
     for i,m in enumerate(MODES):
         lines.append(f"| {'股息' if m=='div' else '非股息'} | " + ' | '.join(f'{recs[(p,m)].M3b*100:.2f}%' for p in POOLS) + ' |')
-    lines += ['', '![matrix](img/grid-2026-12-31/summary_matrix.png)', '', '### 0.1 6 个推荐策略指标对比（按 M3b 排序）\n',
-              '| 排名方式 | 池 | 推荐配置 | M3b | 夏普 | 最大回撤 |',
+    lines += ['', '![matrix](img/grid-2026-12-31/summary_matrix.png)', '', '### 0.1 8 个策略指标对比（6 个推荐组 + 2 个元策略，按 M3b 排序）\n',
+              '| 类型 | 池/版本 | 配置 | M3b | 夏普 | 最大回撤 |',
               '|---|---|---|---:|---:|---:|']
-    for (p,m), rr in sorted(recs.items(), key=lambda kv: -kv[1].M3b):
-        lines.append(f"| {'股息' if m=='div' else '非股息'} | {p} | {short(rr)} | {rr.M3b*100:.2f}% | {rr.sharpe:.3f} | {rr.mdd*100:.1f}% |")
-    lines += ['', '## 1. 网格最高 vs 推荐\n',
+    all_rows = [('股息' if m=='div' else '非股息', p, short(rr), rr) for (p,m), rr in recs.items()]
+    for v in META:
+        mr = meta_summary.loc[v]
+        all_rows.append(('元策略', v, META[v], mr))
+    for kind, pool, cfg, rr in sorted(all_rows, key=lambda x: -x[3].M3b):
+        lines.append(f"| {kind} | {pool} | {cfg} | {rr.M3b*100:.2f}% | {rr.sharpe:.3f} | {rr.mdd*100:.1f}% |")
+    lines += ['', '> 元策略：六个推荐组年度持仓投票，票数相同用截至上一年年末累计回测收益 tie-break；投票/tie-break 只使用当年及以前数据。', '', '## 1. 网格最高 vs 推荐\n',
               '| 格子 | 网格最高 | M3b | 推荐 | M3b |','|---|---|---:|---|---:|']
     for p in POOLS:
         for m in MODES:
@@ -205,10 +228,11 @@ def main():
               '- 这些最高组剔除 2021 或剔除自身最高年后，M3b 只剩 **10.12% / 11.71% / 10.93%**；推荐组（ROE65）仍有 **14.03% / 15.80% / 15.79%**。',
               '- 1134 最高组最大回撤 **-39.5%**，推荐组 **-31.8%**；932 最高组夏普 0.591，推荐组 0.485，但最高组仍是边界策略，不默认。',
               '- 推荐规则是：股息在 **ROE65 内部非边界**里选最优；非股息因为不涉及 ROE 边界，取网格最高。推荐不是“M3b 最大”，而是“边界 + 稳健性 + 回撤”的规则化折中。', '',
-              '## 2. 推荐组年度收益 / 净值 / 回撤\n', '![annual](img/grid-2026-12-31/summary_annual.png)', '', '![equity](img/grid-2026-12-31/summary_equity.png)', '', '![drawdown](img/grid-2026-12-31/summary_drawdown.png)', '', '## 3. 2026-05-06 持仓（推荐组）\n', '| 格子 | 持仓 |','|---|---|']
+              '## 2. 推荐组 + 元策略年度收益 / 净值 / 回撤\n', '![annual](img/grid-2026-12-31/summary_annual.png)', '', '![equity](img/grid-2026-12-31/summary_equity.png)', '', '![drawdown](img/grid-2026-12-31/summary_drawdown.png)', '', '## 3. 2026-05-06 持仓（推荐组 + 元策略）\n', '| 格子 | 持仓 |','|---|---|']
     for p in POOLS:
         for m in MODES: lines.append(f"| {p} × {'股息' if m=='div' else '非股息'} | {hold[(p,m)]} |")
-    lines += ['', '![holdings](img/grid-2026-12-31/summary_holdings_heatmap.png)', '', '> 持仓热力图：行是 6 个推荐策略，列是股票；点亮=持有，数字=2026-05-06 调仓权重。', '', '## 4. 股息稳健性（仅股息；税后年度收益）\n',
+    for v in META: lines.append(f"| {v} | {meta_hold[v]} |")
+    lines += ['', '![holdings](img/grid-2026-12-31/summary_holdings_heatmap.png)', '', '> 持仓热力图：行是 8 个策略（6 个推荐组 + 2 个元策略），列是当前实际出现过的股票；点亮=持有，数字=2026-05-06 调仓权重。', '', '## 4. 股息稳健性（仅股息；税后年度收益）\n',
               '| 池 | 推荐 | 推荐 ex-2021 | 推荐 剔除自身最高年 | ex-2021 最优 | 剔除最高年最优 |','|---|---|---:|---:|---|---|']
     robust_rows=[]
     for p in POOLS:
@@ -228,14 +252,6 @@ def main():
               '- 运行：675 组；675/675 完成，0 失败（QA：无缺失 summary，annual 2015-2026 完整）。',
               '- 数据 caveat：601198 东兴证券、601059 信达证券价格止于 2026-09-14（在 1134 池内）；回测按最后可得价处理，需进一步核对停牌/合并；当前 6 个推荐组持仓不含这两只。']
 
-    lines += ['', '## 7. 元策略：年度投票\n',
-              '> 规则：六个推荐组每年各自持仓投票，取票数前 5；票数相同，用该股票支持策略中截至上一年年末累计回测收益最高者 tie-break；2015 无历史业绩用固定顺序。投票和 tie-break 不使用当年/未来数据。',
-              '', '| 版本 | M3b | M1 | 夏普 | 最大回撤 |', '|---|---:|---:|---:|---:|',
-              '| vote6：6 个推荐策略投票 | 10.65% | 10.34% | 0.386 | -31.8% |',
-              '| vote3_div：只看 3 个股息策略 | **14.71%** | 14.28% | 0.585 | -31.8% |',
-              '', '2026-05-06 持仓：vote6 江苏、成都、招商、杭州、常熟；vote3_div 招商、江苏、成都、杭州、南京。',
-              '', '![meta vote](img/grid-2026-12-31/summary_meta_vote.png)',
-              '', '> 注意：六个 source 规格是当前报告给出的固定推荐组，存在 source 选择的后验选择偏差；投票/tie-break 本身是点时口径。真实收益见 [元策略报告](meta-vote-2026-12-31.md)。']
     open('../docs/grid-v1-3x2-summary-2026-12-31.md','w').write('\n'.join(lines))
     open('../docs/grid-v1-3x2-summary-2026-12-31.md','w').write('\n'.join(lines))
     print('reports written')

@@ -13,18 +13,18 @@ text=summary.read_text()
 # parse the holdings table in section 3
 rows=[]
 for line in text.splitlines():
-    if line.startswith('| ') and '×' in line and '持仓' not in line and '---' not in line:
+    if line.startswith('| ') and '持仓' not in line and '---' not in line:
         parts=[x.strip() for x in line.strip('|').split('|')]
         if len(parts)!=2: continue
         label=parts[0]; body=parts[1]
-        if not re.match(r'^(932|1052|1134) × (股息|非股息)$',label): continue
+        if not re.match(r'^(932|1052|1134) × (股息|非股息)$',label) and label not in ('vote6','vote3_div'): continue
         items=[]
         for name,w in re.findall(r'([^,，]+?)\s+([0-9.]+)%',body):
             items.append((name.strip(),float(w)))
         if items: rows.append((label,items))
 # de-dupe labels preserving order
 seen=set(); rows=[(l,it) for l,it in rows if not (l in seen or seen.add(l))]
-assert len(rows)==6, rows
+assert len(rows)==8, rows
 # fixed readable order
 order=['成都银行','江苏银行','南京银行','杭州银行','齐鲁银行','招商银行','常熟银行','中国人保','中国太保']
 held={n for _,it in rows for n,_ in it}
