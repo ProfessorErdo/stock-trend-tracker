@@ -37,6 +37,7 @@
 | 3p | [`price-audit-2026-12-31.md`](price-audit-2026-12-31.md) | **价格口径审计** | HFQ/不复权用价、现金分红、修正说明 |
 | 3r | [`backtest-method-audit-2026-12-31.md`](backtest-method-audit-2026-12-31.md) | **回测方法审计与防复现清单** | 全方法、检查表、剩余风险 |
 | 3q | [`meta-vote-2026-12-31.md`](meta-vote-2026-12-31.md) | **元策略投票** | vote6 10.65% / vote3_div 14.71% |
+| 3s | [`meta-variants-2026-12-31.md`](meta-variants-2026-12-31.md) | **元策略变体实验** | 风险加权、consensus6、vol target |
 | 3i | [`grid-v1-3x2-summary-2026-12-31.md`](grid-v1-3x2-summary-2026-12-31.md) | **3×2 全量汇总（2026-12-31）** | 675 组；6 个格子报告；当前最新 |
 | 3m | [`grid-v1-3x2-932-nodiv-2026-12-31.md`](grid-v1-3x2-932-nodiv-2026-12-31.md) | 932 × 非股息（全量） | 87 组 |
 | 3n | [`grid-v1-3x2-1052-nodiv-2026-12-31.md`](grid-v1-3x2-1052-nodiv-2026-12-31.md) | 1052 × 非股息（全量） | 87 组 |

@@ -50,6 +50,7 @@ Start here if you are new to this repository, or if you are starting a new agent
 | [docs/price-audit-2026-12-31.md](docs/price-audit-2026-12-31.md) | **价格口径审计**：HFQ/不复权用价、现金分红、修正结果 |
 | [docs/backtest-method-audit-2026-12-31.md](docs/backtest-method-audit-2026-12-31.md) | **回测方法审计与防复现清单**：全方法、检查表、剩余风险 |
 | [docs/meta-vote-2026-12-31.md](docs/meta-vote-2026-12-31.md) | **元策略**：六推荐投票 / 三股息投票 |
+| [docs/meta-variants-2026-12-31.md](docs/meta-variants-2026-12-31.md) | **元策略变体实验**：风险加权 / consensus6 / vol target |
 | [docs/grid-v1-3x2-summary-2026-12-31.md](docs/grid-v1-3x2-summary-2026-12-31.md) | **grid_v1 3×2 全量汇总（2026-12-31）**：675 组、6 格报告 |
 | [docs/grid-v1-3x2-932-div-2026-12-31.md](docs/grid-v1-3x2-932-div-2026-12-31.md) | 932 × 股息（2026-12-31 全量） |
 | [docs/grid-v1-3x2-932-nodiv-2026-12-31.md](docs/grid-v1-3x2-932-nodiv-2026-12-31.md) | 932 × 非股息（2026-12-31 全量） |

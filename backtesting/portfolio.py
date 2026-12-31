@@ -200,8 +200,8 @@ class Portfolio:
         # Step 2: 计算每只股票目标仓位价值
         total_alloc = N * config.MAX_SINGLE_POSITION  # N * 20%
         if weights is not None and len(weights) > 0:
-            # Weighted: each stock gets total_alloc * weight
-            target_values = {code: total_equity * total_alloc * weights[code]
+            # Custom total-equity weights; sum may be <1 to keep a cash buffer.
+            target_values = {code: total_equity * weights.get(code, 0.0)
                              for code in target_codes}
         elif N >= config.MIN_FULL_POSITION_STOCKS:
             # Equal weight, full investment

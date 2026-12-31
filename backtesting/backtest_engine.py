@@ -342,6 +342,7 @@ def run_backtest(
     exclude_price_crash: bool = False,
     price_crash_soft: bool = False,
     preselected_by_cutoff: dict = None,
+    weights_by_cutoff: dict = None,
 ) -> dict:
     """
     Execute full backtest workflow
@@ -630,10 +631,11 @@ def run_backtest(
             # 计算当前总资产
             total_equity = portfolio.get_total_equity(prices)
 
-            # 生成目标仓位
+            # 生成目标仓位（支持自定义年度权重；空余为现金）
+            custom_weights = weights_by_cutoff.get(pd.Timestamp(cutoff)) if weights_by_cutoff is not None else None
             plan = portfolio.calculate_target_positions(
                 selected_codes, total_equity, prices,
-                can_buy=True, can_sell=True
+                can_buy=True, can_sell=True, weights=custom_weights
             )
 
             # 先执行卖出
