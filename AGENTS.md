@@ -20,7 +20,7 @@ A Python-based stock analysis tool for A-share market investing. Two main compon
   blank `weight` column of the latest per-pool file (no new files, no membership change).
   **Pending as of 2026-12-20** in the 20261218 files: hongli 20 / honglidibo 10 / gx100 28 /
   zzfc 36 blank weights (the update run prints this reminder automatically).
-- 1134 quick 2x3 (2026-12-18, after tax): nodiv 11.97%, div ROE65 15.72%; 1052 11.34%/15.73%,
+- 1134 quick 2x3 (2026-12-18, after tax; **pre-price-fix HFQ historical**): nodiv 11.97%, div ROE65 15.72%; 1052 11.34%/15.73%,
   932 10.87%/15.29%. 10-spec mini-grid, not full 225.
 - **1071 retired** from the active matrix: 1071 vs 1052 is small and 1134 has the same 2026
   dividend holdings with better returns. Final matrix: 932/1052/1134 (2x3).
@@ -28,7 +28,7 @@ A Python-based stock analysis tool for A-share market investing. Two main compon
   **Price-accounting fix applied 2026-12-31**: raw `close_na` trading, cash dividends at ex-date, actual shares/tax;
   current rec matrix: div 932 12.91% / 1052 14.54% / 1134 14.54%; nodiv 8.14% / 9.87% / 10.58%.
   Pre-fix HFQ results are in `data/processed/backtesting/grid_v1_full_20261231_hfq_pre_fix/` and git history;
-  audit doc `docs/price-audit-2026-12-31.md`.
+  audit docs `docs/price-audit-2026-12-31.md` and `docs/backtest-method-audit-2026-12-31.md`.
   New reports: docs/grid-v1-3x2-summary-2026-12-31.md + 6 cells, HTML docs/html/grid-v1-3x2-2026-12.html.
   Plan/manifest still:
   manifest `backtesting/grids/full_20261231/manifest_675.csv`, runner
@@ -69,7 +69,7 @@ A Python-based stock analysis tool for A-share market investing. Two main compon
   lower bound, not the true proposal strategy. Paid after tax: 1052 div M3b 12.12%, 2020+ 13.73%;
   932 div M3b 9.34%, 2020+ 12.27%. True value is likely between paid and declared; need initial
   proposal amounts to settle.
-- 1134 quick (2026-12-18): nodiv PB10/ROE70 11.97%; div ROE65 15.72%, ROE60 16.59% (MDD -40.6%);
+- 1134 quick (2026-12-18, pre-price-fix HFQ historical): nodiv PB10/ROE70 11.97%; div ROE65 15.72%, ROE60 16.59% (MDD -40.6%);
   1071 is deleted from the active matrix.
 - 932 (grid_v1): full-period max PB15/ROE65 + N6, after-tax M3b 15.01%, MDD -34.2%;
   robustness-first PB10/ROE60/N5, after-tax 14.76% (pre-tax 14.79%); ex-2021 15.34% and

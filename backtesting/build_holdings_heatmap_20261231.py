@@ -27,7 +27,9 @@ seen=set(); rows=[(l,it) for l,it in rows if not (l in seen or seen.add(l))]
 assert len(rows)==6, rows
 # fixed readable order
 order=['成都银行','江苏银行','南京银行','杭州银行','齐鲁银行','招商银行','常熟银行','中国人保','中国太保']
-stocks=order+[s for s in sorted({n for _,it in rows for n,_ in it}) if s not in order]
+held={n for _,it in rows for n,_ in it}
+order=[s for s in order if s in held]
+stocks=order+[s for s in sorted(held) if s not in order]
 mat=np.zeros((len(rows),len(stocks)))
 for i,(label,items) in enumerate(rows):
     for name,w in items:
