@@ -236,7 +236,17 @@ JS = r'''
   const toggle=document.querySelector('.mobile-toggle');
   if(toggle){toggle.addEventListener('click',()=>sidebar.classList.toggle('open'));}
   const links=[...document.querySelectorAll('.toc a')];
-  links.forEach(a=>a.addEventListener('click',()=>{if(window.innerWidth<=980&&sidebar) sidebar.classList.remove('open');}));
+  links.forEach(a=>a.addEventListener('click',e=>{
+    const href=a.getAttribute('href');
+    const target=href&&href.startsWith('#')?document.querySelector(href):null;
+    if(!target) return;
+    e.preventDefault();
+    const y=target.getBoundingClientRect().top+window.scrollY-16;
+    window.scrollTo({top:y,behavior:'smooth'});
+    history.replaceState(null,'',href);
+    links.forEach(x=>x.classList.toggle('active',x===a));
+    if(window.innerWidth<=980&&sidebar) sidebar.classList.remove('open');
+  }));
   const sections=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
   const obs=new IntersectionObserver(entries=>{
     entries.forEach(e=>{
@@ -304,7 +314,7 @@ def build_html() -> str:
         <div class="kpi"><b>15.53%</b><span>1052 股息推荐 M3b</span></div>
       </div>
     </section>
-    <div class="notice"><b>阅读提示：</b>本合订本包含 1 份汇总 + 4 份子报告 + 1134 快速 2×3（1071 已删）+ 股息口径审计附录。股息格 <code>declared</code> 用“预案日 + 最终金额”；预案日选股合理，只有最终金额≠初始预案时才会高估；<code>paid</code> 是保守下界。剔除 2021 / 剔除自身最高年两项稳健性检验<strong>只针对股息模式</strong>。</div>
+    <div class="notice"><b>阅读提示：</b>本合订本包含 1 份汇总 + 6 份格子报告（675 组，2026-12-31，税后）。股息格 <code>declared</code> 用“预案日 + 最终金额”；预案日选股合理，只有最终金额≠初始预案时才会高估；<code>paid</code> 是保守下界。剔除 2021 / 剔除自身最高年两项稳健性检验<strong>只针对股息模式</strong>。</div>
     {''.join(sections)}
   </main>
 </div>

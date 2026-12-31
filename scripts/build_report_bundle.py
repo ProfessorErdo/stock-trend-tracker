@@ -236,7 +236,17 @@ JS = r'''
   const toggle=document.querySelector('.mobile-toggle');
   if(toggle){toggle.addEventListener('click',()=>sidebar.classList.toggle('open'));}
   const links=[...document.querySelectorAll('.toc a')];
-  links.forEach(a=>a.addEventListener('click',()=>{if(window.innerWidth<=980&&sidebar) sidebar.classList.remove('open');}));
+  links.forEach(a=>a.addEventListener('click',e=>{
+    const href=a.getAttribute('href');
+    const target=href&&href.startsWith('#')?document.querySelector(href):null;
+    if(!target) return;
+    e.preventDefault();
+    const y=target.getBoundingClientRect().top+window.scrollY-16;
+    window.scrollTo({top:y,behavior:'smooth'});
+    history.replaceState(null,'',href);
+    links.forEach(x=>x.classList.toggle('active',x===a));
+    if(window.innerWidth<=980&&sidebar) sidebar.classList.remove('open');
+  }));
   const sections=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
   const obs=new IntersectionObserver(entries=>{
     entries.forEach(e=>{

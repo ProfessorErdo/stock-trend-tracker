@@ -198,7 +198,7 @@ def main():
     lines += ['', '## 2. 推荐组年度收益 / 净值 / 回撤\n', '![annual](img/grid-2026-12-31/summary_annual.png)', '', '![equity](img/grid-2026-12-31/summary_equity.png)', '', '![drawdown](img/grid-2026-12-31/summary_drawdown.png)', '', '## 3. 2026-05-06 持仓（推荐组）\n', '| 格子 | 持仓 |','|---|---|']
     for p in POOLS:
         for m in MODES: lines.append(f"| {p} × {'股息' if m=='div' else '非股息'} | {hold[(p,m)]} |")
-    lines += ['', '## 4. 股息稳健性（仅股息；税后年度收益）\n',
+    lines += ['', '![holdings](img/grid-2026-12-31/summary_holdings_heatmap.png)', '', '> 持仓热力图：行是 6 个推荐策略，列是股票；点亮=持有，数字=2026-05-06 调仓权重。', '', '## 4. 股息稳健性（仅股息；税后年度收益）\n',
               '| 池 | 推荐 | 推荐 ex-2021 | 推荐 剔除自身最高年 | ex-2021 最优 | 剔除最高年最优 |','|---|---|---:|---:|---|---|']
     robust_rows=[]
     for p in POOLS:
