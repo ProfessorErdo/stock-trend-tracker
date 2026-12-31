@@ -56,3 +56,21 @@
 - 脚本：[`build_meta_variants_20261231.py`](../backtesting/build_meta_variants_20261231.py)
 - 汇总：[`variants_summary.csv`](../data/processed/backtesting/meta_variants_20261231/variants_summary.csv)
 - 权重记录：[`source_risk_weights.csv`](../data/processed/backtesting/meta_variants_20261231/source_risk_weights.csv)、[`consensus6_weights.csv`](../data/processed/backtesting/meta_variants_20261231/consensus6_weights.csv)、[`voltarget_exposure.csv`](../data/processed/backtesting/meta_variants_20261231/voltarget_exposure.csv)
+
+
+## 6. 调仓建议记录（2026-12-31）
+
+**结论：不把 meta3 作为 2027 年调仓的首选。**
+
+- 主仓优先：**1134 股息**；1052 股息作为历史对照。
+- meta3（vote3_div）：作为**影子候选/并行的观察策略**，不占主仓，也不因 0.1pp 级别的回测差升为默认。
+- 依据：
+  - M3b 14.71% vs 1134 股息 14.54%，仅 +0.17pp；
+  - 夏普 0.585 vs 0.583，基本打平；
+  - 全期最大回撤均为 -31.8%；
+  - 年收益标准差 15.48% vs 1134 的 15.20%，meta3 略高；
+  - 逐年最大回撤只有 3/12 年小于 1134、1 年相同、8 年更差；
+  - 1052/1134 年收益相关约 0.99，meta3 主要是同一批银行股的微调，不是真正独立的分散来源。
+- 时间点：当前结论基于 2026-12-31 数据、2026-04-30 选股截面；2027-04-30 需要用 FY2026 年报和新清单重跑后才能用于真正调仓。
+- 升级条件（预登记，避免事后找理由）：2027 重跑后，只有在 M3b、Sharpe、年收益波动和逐年最大回撤至少同时不弱于 1134 股息，且通过剔除 2021/剔除自身最高年的稳健性检查，才考虑把 meta3 升为首选；否则维持影子策略。
+- 不在同一段 2015-2026 样本上继续微调 meta 参数。
