@@ -26,6 +26,41 @@ from portfolio import Portfolio
 logger = logging.getLogger("backtest_engine")
 
 
+def _raw_col(df, col):
+    """Prefer the unadjusted column for cash/trade accounting."""
+    na = col + "_na"
+    return na if na in df.columns else col
+
+
+def _dividend_panel():
+    from stock_selector import _load_dividend_panel
+    return _load_dividend_panel()
+
+
+def accrue_dividends_between(portfolio, start_date, end_date, records=None):
+    """Credit cash dividends for shares held over (start_date, end_date]. Raw-price accounting."""
+    panel = _dividend_panel()
+    total = 0.0
+    for code, pos in list(portfolio.positions.items()):
+        g = panel.get(str(code).zfill(6))
+        if g is None or g.empty or pos.get('shares', 0) <= 0:
+            continue
+        sub = g[(g['ex_date'] > pd.Timestamp(start_date)) & (g['ex_date'] <= pd.Timestamp(end_date))]
+        if sub.empty:
+            continue
+        for _, r in sub.iterrows():
+            amt = float(pos['shares']) * float(r['cash_div_per_10']) / 10.0
+            if amt <= 0:
+                continue
+            portfolio.cash += amt
+            total += amt
+            if records is not None:
+                records.append({'trade_date': pd.Timestamp(r['ex_date']), 'stock_code': code,
+                                'amount': amt, 'cash_div_per_10': float(r['cash_div_per_10']),
+                                'shares': int(pos['shares']), 'reason': '现金分红'})
+    return total
+
+
 def check_limit_up_down(
     code: str,
     trade_date: pd.Timestamp,
@@ -62,9 +97,9 @@ def check_limit_up_down(
     limit_ratio = config.get_limit_ratio(code, date_str)
     tolerance = config.LIMIT_TOLERANCE
 
-    open_price = row['open'].iloc[0]
-    high_price = row['high'].iloc[0]
-    low_price = row['low'].iloc[0]
+    open_price = row[_raw_col(row, 'open')].iloc[0]
+    high_price = row[_raw_col(row, 'high')].iloc[0]
+    low_price = row[_raw_col(row, 'low')].iloc[0]
 
     # 涨停阈值
     limit_up_threshold = prev_close * (1 + limit_ratio - tolerance)
@@ -115,6 +150,7 @@ def compute_benchmark_equity_curve(
     for code in stock_codes:
         if code in price_cache and not price_cache[code].empty:
             df = price_cache[code]
+            # benchmark uses HFQ total-return prices intentionally
             stock_price_map[code] = dict(zip(df['trade_date'], df['close']))
 
     if not stock_price_map:
@@ -243,7 +279,7 @@ def check_inter_rebalance_stop_loss(
             if code in price_cache:
                 row = price_cache[code][price_cache[code]['trade_date'] == day_ts]
                 if not row.empty:
-                    day_prices[code] = row['close'].iloc[0]
+                    day_prices[code] = row[_raw_col(row, 'close')].iloc[0]
 
         if not day_prices:
             continue
@@ -305,6 +341,7 @@ def run_backtest(
     exclude_roe_outliers: bool = False,
     exclude_price_crash: bool = False,
     price_crash_soft: bool = False,
+    preselected_by_cutoff: dict = None,
 ) -> dict:
     """
     Execute full backtest workflow
@@ -435,7 +472,9 @@ def run_backtest(
     selection_results = {}  # {(cutoff_date, rebalance_date): selected_codes}
     for cutoff, rebalance in tqdm(cutoffs, desc="Selecting stocks"):
         try:
-            if ranking_method == "pure_pb":
+            if preselected_by_cutoff is not None:
+                final_selected = list(preselected_by_cutoff.get(pd.Timestamp(cutoff), []))
+            elif ranking_method == "pure_pb":
                 # Pure PB: basic filter only (Step 1), then rank by PB lowest 10
                 from stock_selector import get_latest_financial_data, calculate_valuation
                 all_valuations = []
@@ -502,6 +541,7 @@ def run_backtest(
         trade_records = []
         holding_snapshots = []
         all_cutoffs = []
+    dividend_records = []
 
     # Track strategy equity at each rebalance date AND record portfolio state for daily valuation
     strategy_equity_points = []  # [(date_ts, equity), ...]
@@ -526,6 +566,7 @@ def run_backtest(
 
             # Inter-rebalance stop-loss check
             if last_execution_date is not None:
+                accrue_dividends_between(portfolio, last_execution_date, execution_ts, dividend_records)
                 peak_equity, stop_loss_15_triggered, stop_loss_25_triggered = \
                     check_inter_rebalance_stop_loss(
                         portfolio, peak_equity, last_execution_date, execution_ts,
@@ -539,7 +580,7 @@ def run_backtest(
                         if code in price_cache:
                             row = price_cache[code][price_cache[code]['trade_date'] == execution_ts]
                             if not row.empty:
-                                prices_here[code] = row['close'].iloc[0]
+                                prices_here[code] = row[_raw_col(row, 'close')].iloc[0]
                     peak_equity = portfolio.get_total_equity(prices_here)
             last_execution_date = execution_ts
 
@@ -553,11 +594,11 @@ def run_backtest(
                     # 执行日价格
                     row = df[df['trade_date'] == execution_date]
                     if not row.empty:
-                        prices[code] = row['close'].iloc[0]
+                        prices[code] = row[_raw_col(row, 'close')].iloc[0]
                     # 找执行日之前的最近一天收盘价作为 prev_close
                     before = df[df['trade_date'] < execution_date]
                     if not before.empty:
-                        prev_prices[code] = before['close'].iloc[-1]
+                        prev_prices[code] = before[_raw_col(df, 'close')].iloc[-1]
 
             if not prices:
                 continue
@@ -662,9 +703,10 @@ def run_backtest(
         # Build price lookup: {code: {date: close}}
         stock_close_map = {}
         for code, df in price_cache.items():
-            if 'close' not in df.columns:
+            col = _raw_col(df, 'close')
+            if col not in df.columns:
                 continue
-            stock_close_map[code] = dict(zip(df['trade_date'], df['close']))
+            stock_close_map[code] = dict(zip(df['trade_date'], df[col]))
 
         first_rebalance = portfolio_states[0][0]
 
@@ -686,7 +728,16 @@ def run_backtest(
                 # 首次调仓前：全部现金
                 equity = config.INITIAL_CAPITAL
             else:
-                # 用当前持仓 × 当日收盘价计算市值
+                # Cash dividends received after the latest rebalance close.
+                if day_ts > portfolio_states[state_idx][0] and (state_idx + 1 >= len(portfolio_states) or day_ts < portfolio_states[state_idx + 1][0]):
+                    gpanel = _dividend_panel()
+                    for c, sh in current_shares.items():
+                        gg = gpanel.get(str(c).zfill(6))
+                        if gg is not None and not gg.empty:
+                            dz = gg[gg['ex_date'] == day_ts]
+                            if not dz.empty:
+                                current_cash += float(sh) * float(dz['cash_div_per_10'].sum()) / 10.0
+                # 用当前持仓 × 当日不复权收盘价计算市值
                 equity = current_cash
                 for code, shares in current_shares.items():
                     if shares > 0 and code in stock_close_map:
@@ -739,6 +790,7 @@ def run_backtest(
         'portfolio': portfolio,
         'equity_curve': equity_curve,
         'trade_records': trade_records,
+        'dividend_records': dividend_records,
         'holding_snapshots': holding_snapshots,
         'cutoff_dates': cutoff_dates,
         'portfolio_states': portfolio_states,

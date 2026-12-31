@@ -25,7 +25,10 @@ A Python-based stock analysis tool for A-share market investing. Two main compon
 - **1071 retired** from the active matrix: 1071 vs 1052 is small and 1134 has the same 2026
   dividend holdings with better returns. Final matrix: 932/1052/1134 (2x3).
 - 2026-12-31 full sweep COMPLETED: 3 pools x 225 = 675 specs, tax on, end 2026-12-31; 675/675, 0 errors.
-  Rec matrix: div 932 15.46% / 1052 15.90% / 1134 15.88%; nodiv 11.18% / 11.50% / 12.14%.
+  **Price-accounting fix applied 2026-12-31**: raw `close_na` trading, cash dividends at ex-date, actual shares/tax;
+  current rec matrix: div 932 12.91% / 1052 14.54% / 1134 14.54%; nodiv 8.14% / 9.87% / 10.58%.
+  Pre-fix HFQ results are in `data/processed/backtesting/grid_v1_full_20261231_hfq_pre_fix/` and git history;
+  audit doc `docs/price-audit-2026-12-31.md`.
   New reports: docs/grid-v1-3x2-summary-2026-12-31.md + 6 cells, HTML docs/html/grid-v1-3x2-2026-12.html.
   Plan/manifest still:
   manifest `backtesting/grids/full_20261231/manifest_675.csv`, runner
@@ -50,6 +53,7 @@ A Python-based stock analysis tool for A-share market investing. Two main compon
 - Report system: M3b is the only primary metric; grid_v1 is 138/87 per pool (225/pool).
   Current full sweep = 3x2: 675 runs; 6 cell reports + summary at run date; old 2x2 reports are historical.
   Full sweep 2026-12-31: 675/675, report `docs/grid-v1-3x2-summary-2026-12-31.md`; HTML `docs/html/grid-v1-3x2-2026-12.html`.
+  Meta vote: `docs/meta-vote-2026-12-31.md` (vote6 10.65%, vote3_div 14.71% after raw fix).
 - grid_v1 finding: dividend max is at ROE55 boundary (after tax 1052 17.85%, 932 16.56%), so the
   default stays at ROE65 (after tax 1052 15.45%, 932 15.01%); ROE55 is a boundary case, not a plateau.
 - Ex-2021 check: ROE55's edge is 2021-driven (both +123.6% in 2021; ex-2021 only 12.14%/10.89%).
@@ -301,13 +305,13 @@ run_backtest.py
 
 - **Price data**: Per-stock CSVs with `trade_date`, `open`, `high`, `low`, `close` (HFQ/post-adjusted) + `close_na` (non-adjusted)
 - **Financial data**: Per-stock CSVs with `report_date`, `ann_available_date`, `eps_ttm`, `bps_ttm`, `roe_ttm`
-- **Valuation uses non-adjusted close** (`close_na`); **portfolio valuation uses HFQ close** (`close`)
+- **Valuation uses non-adjusted close** (`close_na`); **trading/portfolio valuation now uses `close_na` + cash dividends**; benchmark intentionally uses HFQ total-return close.
 - **Financial data respects disclosure delay**: annual reports available end of April, semi-annual end of August, Q3 end of October
 
 ### Important Design Decisions
 
 - `stock_selector.py` line 250: ROE threshold uses `config.ROE_THRESHOLD` (0.75), computed on the full candidate pool, not just Step 2 survivors
-- `backtest_engine.py`: Fill prices include slippage — buy = close × (1 + 0.001), sell = close × (1 - 0.001)
+- `backtest_engine.py`: Fill prices use `close_na` and include slippage — buy = close_na × (1 + 0.001), sell = close_na × (1 - 0.001); cash dividends at ex-date are credited to cash.
 - Benchmark is equal-weight ALL pool stocks with weekly rebalancing
 - Before first rebalance, strategy equity = INITIAL_CAPITAL (100% cash)
 - Suspended stocks use most recent available price for valuation

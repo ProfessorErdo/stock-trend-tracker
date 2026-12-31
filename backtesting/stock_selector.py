@@ -273,7 +273,8 @@ def select_stocks(
             continue
 
         jan_apr_ret = None
-        p = price_df.set_index("trade_date")["close"]
+        pcol = "close_na" if "close_na" in price_df.columns else "close"
+        p = price_df.set_index("trade_date")[pcol]
         ystart = p.index[p.index <= pd.Timestamp(f"{trade_date.year - 1}-12-31")]
         if len(ystart):
             jan_apr_ret = float(p.loc[trade_date] / p.loc[ystart[-1]] - 1)

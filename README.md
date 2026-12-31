@@ -13,7 +13,7 @@ A Python-based stock analysis tool that queries financial and price data, calcul
 - **Individual Stock Query**: Query and visualize valuation data for a specific stock
 - **Top Stocks Ranking**: Find top N stocks based on valuation indicators
 
-**2026-12-31 全量回测已完成**：3 池 × 225 组 = **675/675，0 失败**；推荐矩阵：股息 15.46% / 15.90% / 15.88%，非股息 11.18% / 11.50% / 12.14%（932/1052/1134）。[全量 2×3 汇总](docs/grid-v1-3x2-summary-2026-12-31.md) · [HTML](docs/html/grid-v1-3x2-2026-12.html) · [计划](docs/grid-v1-3x2-full-plan-2026-12.md)。注意：2026-04-30 年度筛选的最新财报是 2026Q1，不是 FY2025 年报。
+**2026-12-31 全量回测已完成**：3 池 × 225 组 = **675/675，0 失败**；**价格口径已修正为不复权成交 + 现金分红入账**；推荐矩阵（税后）：股息 12.91% / 14.54% / 14.54%，非股息 8.14% / 9.87% / 10.58%（932/1052/1134）。[全量 2×3 汇总](docs/grid-v1-3x2-summary-2026-12-31.md) · [HTML](docs/html/grid-v1-3x2-2026-12.html) · [价格审计](docs/price-audit-2026-12-31.md) · [计划](docs/grid-v1-3x2-full-plan-2026-12.md)。注意：2026-04-30 年度筛选的最新财报是 2026Q1，不是 FY2025 年报。
 
 **1134 快速（2026-12-18，税后）**：非股息 **11.97%**、股息 ROE65 **15.72%**；1052 为 11.34%/15.73%，932 为 10.87%/15.29%。**1071 已删除**（与 1134 持仓相同、收益更低）；主矩阵固定为 932/1052/1134（2×3）。详见 [2×3 快速矩阵](docs/grid-v1-2x3-quick-2026-12.md)。
 
@@ -47,6 +47,8 @@ Start here if you are new to this repository, or if you are starting a new agent
 | [docs/grid-v1-932-div-2026-11.md](docs/grid-v1-932-div-2026-11.md) | grid_v1 · 932 × 股息 |
 | [docs/grid-v1-2x3-quick-2026-12.md](docs/grid-v1-2x3-quick-2026-12.md) | **grid_v1 2×3 快速矩阵（1134）**：932/1052/1134；1071 已删除 |
 | [docs/grid-v1-3x2-full-plan-2026-12.md](docs/grid-v1-3x2-full-plan-2026-12.md) | **2026-12-31 全量回测计划**：675 组清单、步骤、耗时 |
+| [docs/price-audit-2026-12-31.md](docs/price-audit-2026-12-31.md) | **价格口径审计**：HFQ/不复权用价、现金分红、修正结果 |
+| [docs/meta-vote-2026-12-31.md](docs/meta-vote-2026-12-31.md) | **元策略**：六推荐投票 / 三股息投票 |
 | [docs/grid-v1-3x2-summary-2026-12-31.md](docs/grid-v1-3x2-summary-2026-12-31.md) | **grid_v1 3×2 全量汇总（2026-12-31）**：675 组、6 格报告 |
 | [docs/grid-v1-3x2-932-div-2026-12-31.md](docs/grid-v1-3x2-932-div-2026-12-31.md) | 932 × 股息（2026-12-31 全量） |
 | [docs/grid-v1-3x2-932-nodiv-2026-12-31.md](docs/grid-v1-3x2-932-nodiv-2026-12-31.md) | 932 × 非股息（2026-12-31 全量） |
