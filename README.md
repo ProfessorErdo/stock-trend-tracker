@@ -13,7 +13,7 @@ A Python-based stock analysis tool that queries financial and price data, calcul
 - **Individual Stock Query**: Query and visualize valuation data for a specific stock
 - **Top Stocks Ranking**: Find top N stocks based on valuation indicators
 
-**2026-12-31 全量计划**：3 池 × 225 组 = 675 组，税后，终点 2026-12-31；清单 [manifest_675.csv](backtesting/grids/full_20261231/manifest_675.csv)，计划 [全量回测计划](docs/grid-v1-3x2-full-plan-2026-12.md)。注意：2026-04-30 年度筛选的最新财报是 2026Q1，不是 FY2025 年报（FY2025 年报同日可用，进入历史年度）。
+**2026-12-31 全量回测已完成**：3 池 × 225 组 = **675/675，0 失败**；推荐矩阵：股息 15.46% / 15.90% / 15.88%，非股息 11.18% / 11.50% / 12.14%（932/1052/1134）。[全量 2×3 汇总](docs/grid-v1-3x2-summary-2026-12-31.md) · [HTML](docs/html/grid-v1-3x2-2026-12.html) · [计划](docs/grid-v1-3x2-full-plan-2026-12.md)。注意：2026-04-30 年度筛选的最新财报是 2026Q1，不是 FY2025 年报。
 
 **1134 快速（2026-12-18，税后）**：非股息 **11.97%**、股息 ROE65 **15.72%**；1052 为 11.34%/15.73%，932 为 10.87%/15.29%。**1071 已删除**（与 1134 持仓相同、收益更低）；主矩阵固定为 932/1052/1134（2×3）。详见 [2×3 快速矩阵](docs/grid-v1-2x3-quick-2026-12.md)。
 
@@ -40,13 +40,21 @@ Start here if you are new to this repository, or if you are starting a new agent
 | [docs/1052-best-yearly-holdings-2026-11.md](docs/1052-best-yearly-holdings-2026-11.md) | 1052 最佳策略逐年收益、持仓、每只股票的当年收益 |
 | [docs/dividend-yield-strategy-2026-11.md](docs/dividend-yield-strategy-2026-11.md) | **股息率排名候选补丁**：M3b 15.53%，两段样本均改善（待前视审计） |
 | [docs/strategy-matrix-2026-11.md](docs/strategy-matrix-2026-11.md) | 2×2 过渡版总览（旧） |
-| [docs/grid-v1-summary-2026-11.md](docs/grid-v1-summary-2026-11.md) | **grid_v1 2×2 汇总（当前标准）**：股息 138/池 + 非股息 87/池，450 distinct |
+| [docs/grid-v1-summary-2026-11.md](docs/grid-v1-summary-2026-11.md) | **grid_v1 2×2 汇总（2026-11 历史）**：股息 138/池 + 非股息 87/池，450 distinct |
 | [docs/grid-v1-1052-nodiv-2026-11.md](docs/grid-v1-1052-nodiv-2026-11.md) | grid_v1 · 1052 × 非股息 |
 | [docs/grid-v1-1052-div-2026-11.md](docs/grid-v1-1052-div-2026-11.md) | grid_v1 · 1052 × 股息 |
 | [docs/grid-v1-932-nodiv-2026-11.md](docs/grid-v1-932-nodiv-2026-11.md) | grid_v1 · 932 × 非股息 |
 | [docs/grid-v1-932-div-2026-11.md](docs/grid-v1-932-div-2026-11.md) | grid_v1 · 932 × 股息 |
 | [docs/grid-v1-2x3-quick-2026-12.md](docs/grid-v1-2x3-quick-2026-12.md) | **grid_v1 2×3 快速矩阵（1134）**：932/1052/1134；1071 已删除 |
 | [docs/grid-v1-3x2-full-plan-2026-12.md](docs/grid-v1-3x2-full-plan-2026-12.md) | **2026-12-31 全量回测计划**：675 组清单、步骤、耗时 |
+| [docs/grid-v1-3x2-summary-2026-12-31.md](docs/grid-v1-3x2-summary-2026-12-31.md) | **grid_v1 3×2 全量汇总（2026-12-31）**：675 组、6 格报告 |
+| [docs/grid-v1-3x2-932-div-2026-12-31.md](docs/grid-v1-3x2-932-div-2026-12-31.md) | 932 × 股息（2026-12-31 全量） |
+| [docs/grid-v1-3x2-932-nodiv-2026-12-31.md](docs/grid-v1-3x2-932-nodiv-2026-12-31.md) | 932 × 非股息（2026-12-31 全量） |
+| [docs/grid-v1-3x2-1052-div-2026-12-31.md](docs/grid-v1-3x2-1052-div-2026-12-31.md) | 1052 × 股息（2026-12-31 全量） |
+| [docs/grid-v1-3x2-1052-nodiv-2026-12-31.md](docs/grid-v1-3x2-1052-nodiv-2026-12-31.md) | 1052 × 非股息（2026-12-31 全量） |
+| [docs/grid-v1-3x2-1134-div-2026-12-31.md](docs/grid-v1-3x2-1134-div-2026-12-31.md) | 1134 × 股息（2026-12-31 全量） |
+| [docs/grid-v1-3x2-1134-nodiv-2026-12-31.md](docs/grid-v1-3x2-1134-nodiv-2026-12-31.md) | 1134 × 非股息（2026-12-31 全量） |
+| [docs/html/grid-v1-3x2-2026-12.html](docs/html/grid-v1-3x2-2026-12.html) | **3×2 全量报告合订 HTML（2026-12-31）** |
 | [docs/html/grid-v1-reports-2026-11.html](docs/html/grid-v1-reports-2026-11.html) | **五份报告合订 HTML**（自包含、移动端适配、带目录、可打印） |
 | [docs/dividend-audit-2026-11.md](docs/dividend-audit-2026-11.md) | **股息口径审计**：declared 前视、paid 对照、幸存者偏差 |
 | [docs/matrix-1052-nodiv-2026-11.md](docs/matrix-1052-nodiv-2026-11.md) | 1052 × 非股息：121 组标准网格 |
@@ -64,7 +72,7 @@ Start here if you are new to this repository, or if you are starting a new agent
 | [backtesting/README.md](backtesting/README.md) | 回测引擎结构、CLI、输出说明 |
 | [AGENTS.md](AGENTS.md) | Agent 工作约定、目录结构、策略逻辑 |
 
-**Current state (2026-12-20):** stock pool = **1134** (union of index-list files across 8 pools, `689009` excluded); backtest data through **2026-12-18**; last annual rebalance = 2026-04-30 cutoff → 2026-05-06; **next annual rebalance = 2027-04-30 cutoff → first trading day of May 2027**.
+**Current state (2026-12-31):** stock pool = **1134** (union of index-list files across 8 pools, `689009` excluded); backtest data through **2026-12-31**; last annual rebalance = 2026-04-30 cutoff → 2026-05-06; **next annual rebalance = 2027-04-30 cutoff → first trading day of May 2027**.
 
 ## Project Structure
 

@@ -24,12 +24,15 @@ A Python-based stock analysis tool for A-share market investing. Two main compon
   932 10.87%/15.29%. 10-spec mini-grid, not full 225.
 - **1071 retired** from the active matrix: 1071 vs 1052 is small and 1134 has the same 2026
   dividend holdings with better returns. Final matrix: 932/1052/1134 (2x3).
-- 2026-12-31 full-sweep plan (not run yet): 3 pools x 225 = 675 specs, tax on, end 2026-12-31;
+- 2026-12-31 full sweep COMPLETED: 3 pools x 225 = 675 specs, tax on, end 2026-12-31; 675/675, 0 errors.
+  Rec matrix: div 932 15.46% / 1052 15.90% / 1134 15.88%; nodiv 11.18% / 11.50% / 12.14%.
+  New reports: docs/grid-v1-3x2-summary-2026-12-31.md + 6 cells, HTML docs/html/grid-v1-3x2-2026-12.html.
+  Plan/manifest still:
   manifest `backtesting/grids/full_20261231/manifest_675.csv`, runner
   `backtesting/run_full_grid_20261231.sh`, plan `docs/grid-v1-3x2-full-plan-2026-12.md`.
   FY2026 annual reports are not available until 2027-04-30, so the real rebalance rerun is then.
   Note: 2026-04-30 selection uses 2026Q1 (latest report_date); FY2025 annual is also available that day.
-- Backtest data: prices/financials through **2026-12-18** in `data/input/backtesting/`.
+- Backtest data: prices/financials through **2026-12-31** in `data/input/backtesting/`.
 - Last annual rebalance: 2026-04-30 cutoff → 2026-05-06.
 - **Next annual rebalance: 2027-04-30 cutoff → first trading day of May 2027.**
 - Read first: [`docs/index-update-and-full-backtest-playbook.md`](docs/index-update-and-full-backtest-playbook.md)
@@ -44,9 +47,9 @@ A Python-based stock analysis tool for A-share market investing. Two main compon
 - Report history: M1-primary (early 2026-11) -> M3b-primary (mid) -> 2x2 five-report
   standard grid (late 2026-11). Future 3x2/4x2 may add pools; weak pools can be retired
   the same way M1/M2/M3 stopped being primary.
-- Report system (2026-11): M3b is the only primary metric; current grid is **grid_v1**:
-  dividend 138 distinct/pool, non-dividend 87 distinct/pool, 450 distinct total; 4 cell reports
-  plus `docs/grid-v1-summary-2026-11.md`. M1/M2/M3 are auxiliary and need not be computed unless asked.
+- Report system: M3b is the only primary metric; grid_v1 is 138/87 per pool (225/pool).
+  Current full sweep = 3x2: 675 runs; 6 cell reports + summary at run date; old 2x2 reports are historical.
+  Full sweep 2026-12-31: 675/675, report `docs/grid-v1-3x2-summary-2026-12-31.md`; HTML `docs/html/grid-v1-3x2-2026-12.html`.
 - grid_v1 finding: dividend max is at ROE55 boundary (after tax 1052 17.85%, 932 16.56%), so the
   default stays at ROE65 (after tax 1052 15.45%, 932 15.01%); ROE55 is a boundary case, not a plateau.
 - Ex-2021 check: ROE55's edge is 2021-driven (both +123.6% in 2021; ex-2021 only 12.14%/10.89%).
