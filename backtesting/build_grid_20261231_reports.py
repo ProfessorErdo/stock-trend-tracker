@@ -189,13 +189,24 @@ def main():
            '| 排名 | 932 | 1052 | 1134 |','|---|---:|---:|---:|']
     for i,m in enumerate(MODES):
         lines.append(f"| {'股息' if m=='div' else '非股息'} | " + ' | '.join(f'{recs[(p,m)].M3b*100:.2f}%' for p in POOLS) + ' |')
-    lines += ['', '![matrix](img/grid-2026-12-31/summary_matrix.png)', '', '## 1. 网格最高 vs 推荐\n',
+    lines += ['', '![matrix](img/grid-2026-12-31/summary_matrix.png)', '', '### 0.1 6 个推荐策略指标对比（按 M3b 排序）\n',
+              '| 排名方式 | 池 | 推荐配置 | M3b | 夏普 | 最大回撤 |',
+              '|---|---|---|---:|---:|---:|']
+    for (p,m), rr in sorted(recs.items(), key=lambda kv: -kv[1].M3b):
+        lines.append(f"| {'股息' if m=='div' else '非股息'} | {p} | {short(rr)} | {rr.M3b*100:.2f}% | {rr.sharpe:.3f} | {rr.mdd*100:.1f}% |")
+    lines += ['', '## 1. 网格最高 vs 推荐\n',
+              '| 格子 | 网格最高 | M3b | 推荐 | M3b |','|---|---|---:|---|---:|']
               '| 格子 | 网格最高 | M3b | 推荐 | M3b |','|---|---|---:|---|---:|']
     for p in POOLS:
         for m in MODES:
             b=summaries[(p,m)].iloc[0]; r=recs[(p,m)]
             lines.append(f"| {p} {'股息' if m=='div' else '非股息'} | {short(b)} | {b.M3b*100:.2f}% | {short(r)} | {r.M3b*100:.2f}% |")
-    lines += ['', '## 2. 推荐组年度收益 / 净值 / 回撤\n', '![annual](img/grid-2026-12-31/summary_annual.png)', '', '![equity](img/grid-2026-12-31/summary_equity.png)', '', '![drawdown](img/grid-2026-12-31/summary_drawdown.png)', '', '## 3. 2026-05-06 持仓（推荐组）\n', '| 格子 | 持仓 |','|---|---|']
+    lines += ['', '### 为什么网格最高不是推荐？\n',
+              '- 股息格的网格最高都在 **ROE55/ROE60 下边界**：932 PB10/ROE55 N5（16.65%）、1052 PB10/ROE55 N5（18.14%）、1134 PB10/ROE60 N5（17.32%）。',
+              '- 这些最高组剔除 2021 或剔除自身最高年后，M3b 只剩 **11.22% / 12.84% / 12.10%**；推荐组（ROE65）仍有 **16.66% / 17.16% / 17.12%**。',
+              '- 1134 最高组最大回撤 **-40.6%**，推荐组 **-32.8%**；932 最高组夏普 0.628，推荐组 0.587，但最高组仍是边界策略，不默认。',
+              '- 推荐规则是：股息在 **ROE65 内部非边界**里选最优；非股息因为不涉及 ROE 边界，取网格最高。推荐不是“M3b 最大”，而是“边界 + 稳健性 + 回撤”的规则化折中。', '',
+              '## 2. 推荐组年度收益 / 净值 / 回撤\n', '![annual](img/grid-2026-12-31/summary_annual.png)', '', '![equity](img/grid-2026-12-31/summary_equity.png)', '', '![drawdown](img/grid-2026-12-31/summary_drawdown.png)', '', '## 3. 2026-05-06 持仓（推荐组）\n', '| 格子 | 持仓 |','|---|---|']
     for p in POOLS:
         for m in MODES: lines.append(f"| {p} × {'股息' if m=='div' else '非股息'} | {hold[(p,m)]} |")
     lines += ['', '![holdings](img/grid-2026-12-31/summary_holdings_heatmap.png)', '', '> 持仓热力图：行是 6 个推荐策略，列是股票；点亮=持有，数字=2026-05-06 调仓权重。', '', '## 4. 股息稳健性（仅股息；税后年度收益）\n',
