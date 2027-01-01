@@ -16,6 +16,13 @@ OUT='../data/processed/backtesting/holdings_heatmap_20261231'
 IMG='../docs/img/grid-2026-12-31'
 os.makedirs(OUT,exist_ok=True); os.makedirs(IMG,exist_ok=True)
 names=pd.read_csv('../data/input/stock_names_full.csv',dtype={'code':str}).set_index('code')['name'].to_dict()
+indmap=pd.read_csv('../docs/data/stock_industry_map_2026-12-31.csv',dtype={'code':str}).set_index('code')['industry'].to_dict()
+_ind_counts=pd.Series(indmap).value_counts()
+INDUSTRY_ORDER={k:i for i,k in enumerate(sorted(_ind_counts.index,key=lambda k:(-_ind_counts[k],k)))}
+def industry_short(x):
+    for suf in ['Ⅱ','Ⅲ']:
+        if x.endswith(suf): return x[:-1]
+    return x
 def cleanname(c):
     n=names.get(c,c)
     if n.startswith('XD'): n=n[2:]
@@ -46,27 +53,41 @@ def build_rows(hold,date_by_year,title):
             if c not in price_cache: price_cache[c]=load_price_data(c).sort_values('trade_date')
             p=price_cache[c]; sr=p[p.trade_date<=start].iloc[-1]; er=p[p.trade_date<=end].iloc[-1]
             sp=float(sr.close_na); ep=float(er.close_na); g=panel.get(c); div=float(g[(g.ex_date>start)&(g.ex_date<=end)]['cash_div_per_10'].sum()/10) if g is not None else 0.0
-            rows.append(dict(year_label=label,year_status='full' if full else 'partial',year=y,start_date=str(start.date()),end_date=str(end.date()),code=c,name=cleanname(c),start_price=sp,end_price=ep,cash_div=div,price_return=ep/sp-1,total_return=(ep+div)/sp-1))
+            rows.append(dict(year_label=label,year_status='full' if full else 'partial',year=y,start_date=str(start.date()),end_date=str(end.date()),code=c,name=cleanname(c),industry=indmap.get(c,'未分类'),start_price=sp,end_price=ep,cash_div=div,price_return=ep/sp-1,total_return=(ep+div)/sp-1))
     return pd.DataFrame(rows)
-def plot(df,title,fn):
-    first={}; count={}
-    for r in df.itertuples(): first[r.name]=min(first.get(r.name,9999),r.year); count[r.name]=count.get(r.name,0)+1
-    stocks=sorted(first,key=lambda n:(first[n],-count[n],n)); labels=list(dict.fromkeys(df.year_label.tolist()))
+def stock_stats(df):
+    d=df.copy(); d['days']=(pd.to_datetime(d.end_date)-pd.to_datetime(d.start_date)).dt.days
+    out=[]
+    for (code,name,ind),g in d.groupby(['code','name','industry']):
+        # Compounded annualized return over all held periods for this strategy.
+        # Actual day counts; 2026* is partial and annualized by its 8-month window.
+        ann=np.expm1(np.log1p(g.total_return).sum()*365/max(int(g.days.sum()),1))
+        out.append(dict(code=code,name=name,industry=ind,annualized_return=ann,n_hold_years=len(g),win_rate=float((g.total_return>0).mean()),worst_year=float(g.total_return.min()),best_year=float(g.total_return.max())))
+    st=pd.DataFrame(out); st['industry_order']=st.industry.map(INDUSTRY_ORDER)
+    return st.sort_values(['industry_order','annualized_return','n_hold_years','code'],ascending=[True,False,False,True]).reset_index(drop=True)
+
+def plot(df,stats,title,fn):
+    stocks=list(stats.code); labels=list(dict.fromkeys(df.year_label.tolist()))
     mat=np.full((len(labels),len(stocks)),np.nan)
-    for r in df.itertuples(): mat[labels.index(r.year_label),stocks.index(r.name)]=r.total_return*100
-    fig,ax=plt.subplots(figsize=(15,max(6.5,.38*len(stocks)+2.5)))
+    for r in df.itertuples(): mat[labels.index(r.year_label),stocks.index(r.code)]=r.total_return*100
+    fig,ax=plt.subplots(figsize=(15,max(6.5,.4*len(stocks)+2.8)))
     cmap=matplotlib.colormaps['RdYlGn'].copy(); cmap.set_bad('#f1f5f9')
     im=ax.imshow(mat.T,aspect='auto',cmap=cmap,vmin=-40,vmax=60)
     ax.set_xticks(range(len(labels)),labels,rotation=45,ha='right',fontsize=9)
-    ax.set_yticks(range(len(stocks)),stocks,fontsize=7.5)
+    ylabels=[f'{industry_short(r.industry)} · {r.name}' for r in stats.itertuples()]
+    ax.set_yticks(range(len(stocks)),ylabels,fontsize=7.3)
     for i in range(len(stocks)):
         for j in range(len(labels)):
-            if np.isfinite(mat[j,i]): ax.text(j,i,f'{mat[j,i]:.0f}',ha='center',va='center',fontsize=8 if len(stocks)<30 else 6.5)
+            if np.isfinite(mat[j,i]): ax.text(j,i,f'{mat[j,i]:.0f}',ha='center',va='center',fontsize=8 if len(stocks)<30 else 6.2)
+    # thick separators between industry groups
+    for i in range(1,len(stats)):
+        if stats.industry.iloc[i]!=stats.industry.iloc[i-1]: ax.axhline(i-.5,color='white',lw=2.8)
     ax.set_title(title+'（含现金分红，未扣税；2026* 为未满12月）')
-    ax.set_xlabel('持仓年度（5月→次年5月）；空白=未持有'); ax.set_ylabel('股票（按首次进入持仓年份排序）')
+    ax.set_xlabel('持仓年度（5月→次年5月）；空白=未持有'); ax.set_ylabel('股票（先行业；组内按持有期年化收益↓）')
     ax.set_xticks(np.arange(-.5,len(labels),1),minor=True); ax.set_yticks(np.arange(-.5,len(stocks),1),minor=True); ax.grid(which='minor',color='white',lw=.5); ax.tick_params(which='minor',length=0)
     fig.colorbar(im,ax=ax,shrink=.75,label='持有期涨跌（%）'); fig.tight_layout(); fig.savefig(fn,dpi=150); plt.close(fig)
     print(fn,len(stocks),'stocks',len(df),'rows')
+
 def main():
     meta=pd.read_csv(f'{META}/meta_selections.csv',dtype={'code':str}); date_by_year=None; results=[]
     for key,label,kind in STRATS:
@@ -82,7 +103,8 @@ def main():
             hold={int(y): list(g.sort_values('rank').code) for y,g in meta[meta.version==key].groupby('year')}
             title=f'{label}'
         df=build_rows(hold,date_by_year,title); df.to_csv(f'{OUT}/{key}_12m_returns.csv',index=False)
-        plot(df,title,f'{IMG}/{key}_holdings_heatmap.png')
+        st=stock_stats(df); st.to_csv(f'{OUT}/{key}_stock_ranking.csv',index=False)
+        plot(df,st,title,f'{IMG}/{key}_holdings_heatmap.png')
         results.append(dict(strategy=key,label=label,kind=kind,unique_stocks=df.code.nunique(),rows=len(df),first=df.year.min(),last=df.year.max(),partial=df[df.year_status!='full'].year_label.nunique()))
     pd.DataFrame(results).to_csv(f'{OUT}/gallery_summary.csv',index=False)
     print(pd.DataFrame(results).to_string(index=False))
