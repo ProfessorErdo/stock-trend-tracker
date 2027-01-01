@@ -103,6 +103,9 @@ a:hover{text-decoration:underline}
 }
 .report th,.report td{border:1px solid var(--line); padding:7px 9px; vertical-align:top}
 .report th{background:var(--soft); color:#0f172a; font-weight:700; text-align:left}
+#report-appearances thead th{position:sticky; top:0; z-index:8; background:var(--soft); box-shadow:0 1px 0 var(--line)}
+@media (min-width:981px){#report-appearances .table-wrap{overflow:visible}}
+@media (max-width:980px){#report-appearances .table-wrap{max-height:72vh; overflow:auto; overscroll-behavior:contain}}
 .report tr:nth-child(even) td{background:#fcfcfd}
 .report code{background:#f1f5f9; border:1px solid #e2e8f0; border-radius:5px; padding:1px 5px; font-size:.9em}
 .report pre{background:#0f172a; color:#e2e8f0; border-radius:10px; padding:14px 16px; overflow-x:auto; font-size:12.5px; line-height:1.55}
@@ -168,6 +171,8 @@ a:hover{text-decoration:underline}
   .report h1{font-size:20pt}
   .report h2{font-size:14pt; border-top:1px solid #cbd5e1}
   .report h3{font-size:12pt}
+  #report-appearances .table-wrap{max-height:none; overflow:visible}
+  #report-appearances thead th{position:static; box-shadow:none}
   .table-wrap{overflow:visible; border:0}
   .report table{font-size:8.2pt; page-break-inside:auto; min-width:0}
   .report tr{page-break-inside:avoid}
