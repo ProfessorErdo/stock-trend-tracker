@@ -14,7 +14,7 @@
 | vote6 元策略 | 39 | [查看](#vote6) |
 | vote3_div 元策略 | 34 | [查看](#vote3_div) |
 
-> 详细 1134 股息年度持仓表见 [1134 股息持仓热力图](1134-div-holdings-heatmap-2026-12-31.md)。
+> 详细 1134 股息年度持仓表见 [1134 股息持仓热力图](1134-div-holdings-heatmap-2026-12-31.md)。  股票出现次数汇总表：[股票在各策略中的出现次数](stock-strategy-appearances-2026-12-31.md)。
 
 <a id="932_div"></a>
 

@@ -18,6 +18,7 @@ REPORTS = [
     ('1134-nodiv', '05', '1134 × 非股息', 'grid-v1-3x2-1134-nodiv-2026-12-31.md'),
     ('1134-div', '06', '1134 × 股息', 'grid-v1-3x2-1134-div-2026-12-31.md'),
     ('holdings-gallery', '07', '历史持仓涨跌热力图', 'strategy-holdings-heatmaps-2026-12-31.md'),
+    ('appearances', '08', '股票出现次数表', 'stock-strategy-appearances-2026-12-31.md'),
 ]
 MD_ANCHORS = {f: f'#report-{rid}' for rid, _, _, f in REPORTS}
 
@@ -293,7 +294,7 @@ def build_html() -> str:
     <div class="brand">A-share · grid_v1</div>
     <h1>3×2 全量回测报告</h1>
     <div class="sub">932 / 1052 / 1134 × 股息 / 非股息<br>6 份格子报告 + 汇总</div>
-    <div class="meta">数据截止 2026-12-31<br>生成 2026-12-31 · 8 份报告</div>
+    <div class="meta">数据截止 2026-12-31<br>生成 2026-12-31 · 9 份报告</div>
     <nav class="toc">{toc}</nav>
     <div class="hint">屏幕阅读建议用左侧目录；打印或“另存为 PDF”会自动隐藏导航，按 A4 排版。</div>
   </aside>

@@ -40,6 +40,7 @@
 | 3s | [`meta-variants-2026-12-31.md`](meta-variants-2026-12-31.md) | **元策略变体实验** | 风险加权、consensus6、vol target |
 | 3t | [`1134-div-holdings-heatmap-2026-12-31.md`](1134-div-holdings-heatmap-2026-12-31.md) | **1134 股息历史持仓热力图** | 35 只股票、5月到5月涨跌 |
 | 3u | [`strategy-holdings-heatmaps-2026-12-31.md`](strategy-holdings-heatmaps-2026-12-31.md) | **8 个策略历史持仓涨跌热力图** | 全部推荐组 + 元策略 |
+| 3v | [`stock-strategy-appearances-2026-12-31.md`](stock-strategy-appearances-2026-12-31.md) | **股票在各策略中的出现次数** | 策略数、总次数、年份数 |
 | 3i | [`grid-v1-3x2-summary-2026-12-31.md`](grid-v1-3x2-summary-2026-12-31.md) | **3×2 全量汇总（2026-12-31）** | 675 组；6 个格子报告；当前最新 |
 | 3m | [`grid-v1-3x2-932-nodiv-2026-12-31.md`](grid-v1-3x2-932-nodiv-2026-12-31.md) | 932 × 非股息（全量） | 87 组 |
 | 3n | [`grid-v1-3x2-1052-nodiv-2026-12-31.md`](grid-v1-3x2-1052-nodiv-2026-12-31.md) | 1052 × 非股息（全量） | 87 组 |
