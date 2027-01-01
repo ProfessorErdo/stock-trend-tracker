@@ -56,17 +56,17 @@ labels=list(dict.fromkeys(df.year_label.tolist()))
 mat=np.full((len(labels),len(stocks)),np.nan)
 for rrow in df.itertuples():
     mat[labels.index(rrow.year_label),stocks.index(rrow.name)]=rrow.total_return*100
-fig,ax=plt.subplots(figsize=(22,8.5))
+fig,ax=plt.subplots(figsize=(15,13.5))
 cmap=matplotlib.colormaps['RdYlGn'].copy(); cmap.set_bad('#f1f5f9')
-im=ax.imshow(mat,aspect='auto',cmap=cmap,vmin=-40,vmax=60)
-ax.set_xticks(range(len(stocks)),stocks,rotation=55,ha='right',fontsize=8)
-ax.set_yticks(range(len(labels)),labels,fontsize=9)
-for i in range(len(labels)):
-    for j in range(len(stocks)):
-        if np.isfinite(mat[i,j]): ax.text(j,i,f'{mat[i,j]:.0f}',ha='center',va='center',fontsize=6.5)
+im=ax.imshow(mat.T,aspect='auto',cmap=cmap,vmin=-40,vmax=60)
+ax.set_xticks(range(len(labels)),labels,rotation=45,ha='right',fontsize=9)
+ax.set_yticks(range(len(stocks)),stocks,fontsize=8)
+for i in range(len(stocks)):
+    for j in range(len(labels)):
+        if np.isfinite(mat[j,i]): ax.text(j,i,f'{mat[j,i]:.0f}',ha='center',va='center',fontsize=7.5)
 ax.set_title('1134 股息推荐（PB10/ROE65/N5）持仓期间涨跌（含现金分红，未扣税；2026* 为未满12月）')
-ax.set_xlabel('股票（按首次进入持仓年份排序）；空白=未持有'); ax.set_ylabel('持仓年度（5月→次年5月）')
-ax.set_xticks(np.arange(-.5,len(stocks),1),minor=True); ax.set_yticks(np.arange(-.5,len(labels),1),minor=True); ax.grid(which='minor',color='white',lw=.5); ax.tick_params(which='minor',length=0)
+ax.set_xlabel('持仓年度（5月→次年5月）；空白=未持有'); ax.set_ylabel('股票（按首次进入持仓年份排序）')
+ax.set_xticks(np.arange(-.5,len(labels),1),minor=True); ax.set_yticks(np.arange(-.5,len(stocks),1),minor=True); ax.grid(which='minor',color='white',lw=.5); ax.tick_params(which='minor',length=0)
 fig.colorbar(im,ax=ax,shrink=.75,label='持有期涨跌（%）')
 fig.tight_layout(); fig.savefig(IMG,dpi=170); plt.close(fig)
 print('saved',IMG); print(labels); print(stocks)
